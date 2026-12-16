@@ -1,0 +1,106 @@
+@model e_JIRAMA.Models.ServicesViewModel
+
+@{
+    ViewData["Title"] = "Services";
+}
+
+<section class="section">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Services JIRAMA</p>
+            <h1>Coupures et réparations</h1>
+            <p class="page-lead">Les coupures annoncées par la JIRAMA, séparées des réparations et interventions des équipes sur le terrain.</p>
+        </div>
+    </div>
+
+    <div class="section-heading">
+        <p class="eyebrow">Avis officiels</p>
+        <h2>Coupures annoncées</h2>
+    </div>
+
+    <div class="coupures-list">
+        @foreach (var coupure in Model.Coupures)
+        {
+            <article class="coupure-card">
+                <div class="coupure-head">
+                    <div>
+                        <span class="@(coupure.Type == "Eau" ? "badge badge-water" : "badge badge-electricity")">@coupure.Type</span>
+                        <h3>@coupure.Annonce</h3>
+                        <p class="coupure-ligne">Quartier @coupure.Quartier</p>
+                    </div>
+                    <p class="coupure-date">@coupure.Date.ToString("dddd dd MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))</p>
+                </div>
+
+                <dl class="coupure-details">
+                    <div>
+                        <dt>Motif</dt>
+                        <dd>@coupure.Motif</dd>
+                    </div>
+                    <div>
+                        <dt>État</dt>
+                        <dd>@coupure.Etat</dd>
+                    </div>
+                </dl>
+
+                <h4>Endroit</h4>
+                <ul class="lieux-list">
+                    @foreach (var lieu in coupure.Endroit.Split(" - ", StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <li>@lieu.Trim()</li>
+                    }
+                </ul>
+            </article>
+        }
+    </div>
+
+    <div class="section-heading services-heading">
+        <p class="eyebrow">Sur le terrain</p>
+        <h2>Réparations et interventions des équipes</h2>
+    </div>
+
+    <div class="services-grid">
+        @foreach (var service in Model.Services)
+        {
+            <article class="service-info-card">
+                <span class="@(service.Statut == "Programmé" ? "badge badge-planned" : "badge badge-active")">@service.Statut</span>
+                <h3>@service.Lieu</h3>
+                <p>Cause : @service.Cause</p>
+                <p class="service-meta">@service.Date.ToString("dd/MM/yyyy") · @(service.HeureDebut?.ToString("HH:mm") ?? "Heure non précisée") - @(service.HeureFin?.ToString("HH:mm") ?? "Heure non précisée")</p>
+                <p class="service-meta">@service.Equipe</p>
+            </article>
+        }
+    </div>
+
+    <div class="section-heading services-heading">
+        <p class="eyebrow">Équipes</p>
+        <h2>Équipes en service et disponibles</h2>
+    </div>
+
+    <div class="teams-layout">
+        <div class="teams-box">
+            <h3>Équipes chargées d'un service</h3>
+            <ul class="teams-list">
+                @foreach (var equipe in Model.Equipes.Where(e => !e.Disponible))
+                {
+                    <li>
+                        <span>@equipe.Nom</span>
+                        <span class="badge badge-active">@equipe.Lieu</span>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <div class="teams-box">
+            <h3>Équipes sans service</h3>
+            <ul class="teams-list">
+                @foreach (var equipe in Model.Equipes.Where(e => e.Disponible))
+                {
+                    <li>
+                        <span>@equipe.Nom</span>
+                        <span class="badge badge-free">Disponible</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</section>

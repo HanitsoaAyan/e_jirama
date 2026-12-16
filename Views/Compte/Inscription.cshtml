@@ -1,0 +1,64 @@
+@model e_JIRAMA.Models.InscriptionViewModel
+
+@{
+    ViewData["Title"] = "Inscription";
+}
+
+<section class="section">
+    <div class="auth-layout">
+        <div class="auth-intro">
+            <p class="eyebrow">Mon compte e-JIRAMA</p>
+            <h1>Créer ton compte client</h1>
+            <p class="page-lead">Avec un compte, tu peux envoyer un signalement avec tes données, consulter tes factures et les payer en ligne.</p>
+            <ul class="auth-points">
+                <li>Signalement rattaché à ton compte</li>
+                <li>Factures reçues par email et SMS</li>
+                <li>Paiement Mobile Money simulé</li>
+            </ul>
+        </div>
+
+        <form class="auth-card" method="post">
+            <h2>Inscription</h2>
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="form-row">
+                <div>
+                    <label class="form-label" for="nom">Nom complet</label>
+                    <input class="form-control" id="nom" asp-for="NomComplet" type="text" placeholder="Ton nom" autocomplete="name" required />
+                </div>
+                <div>
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" id="email" asp-for="Email" type="email" placeholder="exemple@mail.com" autocomplete="email" required />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label class="form-label" for="telephone">Téléphone</label>
+                    <input class="form-control" id="telephone" asp-for="Telephone" type="tel" placeholder="034 00 000 00" autocomplete="tel" required />
+                </div>
+                <div>
+                    <label class="form-label" for="quartier">Quartier</label>
+                    <input class="form-control" id="quartier" asp-for="Quartier" type="text" placeholder="Ex. Tsiadana" required />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label class="form-label" for="motDePasse">Mot de passe</label>
+                    <input class="form-control" id="motDePasse" asp-for="MotDePasse" type="password" placeholder="Choisis un mot de passe" autocomplete="new-password" required />
+                </div>
+                <div>
+                    <label class="form-label" for="confirmation">Confirmer le mot de passe</label>
+                    <input class="form-control" id="confirmation" asp-for="Confirmation" type="password" placeholder="Répète le mot de passe" autocomplete="new-password" required />
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-lg auth-submit" type="submit">Créer mon compte</button>
+
+            <p class="auth-switch">Déjà un compte ?
+                <a asp-controller="Compte" asp-action="Connexion">Se connecter</a>
+            </p>
+        </form>
+    </div>
+</section>

@@ -1,0 +1,100 @@
+﻿@{
+    ViewData["Title"] = "Accueil";
+}
+
+<section class="hero">
+    <div class="hero-content">
+        <p class="eyebrow">e-JIRAMA</p>
+        <h1>
+            L’eau et l’électricité sont des ressources essentielles à notre quotidien :
+            économisons-les aujourd’hui pour préserver notre avenir.
+        </h1>
+        <p class="hero-lead">
+            e-JIRAMA permet aux habitants de consulter leurs factures et de les payer en ligne, 
+            de signaler une coupure d'électricité ou d'eau et de suivre son statut jusqu'à sa résolution, 
+            et de localiser sur une carte les services de la JIRAMA.
+        </p>
+    </div>
+
+    <div class="hero-panel" aria-label="Types de pannes">
+        <img class="hero-image" src="~/images/lumiere.jpg" alt="Maison avec panneaux solaires et interrupteur ON OFF" />
+        <article class="service-card service-electricity">
+            <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" />
+                </svg>
+            </span>
+            <div>
+                <h2>Électricité</h2>
+                <p>Coupure totale, baisse de tension, câble endommagé ou panne de quartier.</p>
+            </div>
+        </article>
+        <article class="service-card service-water">
+            <span class="service-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M12 2.7 6.2 9.4a7.4 7.4 0 1 0 11.6 0L12 2.7z" />
+                </svg>
+            </span>
+            <div>
+                <h2>Eau</h2>
+                <p>Coupure d'eau, fuite, faible pression ou canalisation endommagée.</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <p class="eyebrow">Comment ça marche</p>
+        <h2>Trois étapes simples</h2>
+    </div>
+    <div class="steps-grid">
+        <article class="step-card">
+            <span class="step-number">1</span>
+            <h3>Signaler</h3>
+            <p>Choisissez le type de panne, le quartier et décrivez le problème. Vous pouvez ajouter une photo.</p>
+        </article>
+        <article class="step-card">
+            <span class="step-number">2</span>
+            <h3>Suivre</h3>
+            <p>Consultez l'avancement de votre signalement : Reçu, En cours, puis Résolu.</p>
+        </article>
+        <article class="step-card">
+            <span class="step-number">3</span>
+            <h3>Visualiser</h3>
+            <p>Les pannes sont affichées sur une carte et regroupées dans le tableau de bord par quartier.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <p class="eyebrow">Accès rapide</p>
+        <h2>Que voulez-vous faire ?</h2>
+    </div>
+    <div class="quick-grid">
+        <a class="quick-card" asp-controller="Signalements" asp-action="Create">
+            <h3>Signaler une panne</h3>
+            <p>Déclarer une nouvelle coupure d'électricité ou d'eau.</p>
+            <span>Commencer →</span>
+        </a>
+        <a class="quick-card" asp-controller="Carte" asp-action="Index">
+            <h3>Voir la carte</h3>
+            <p>Localiser les pannes signalées dans les différents quartiers.</p>
+            <span>Ouvrir la carte →</span>
+        </a>
+        <a class="quick-card" asp-controller="Signalements" asp-action="Index">
+            <h3>Tous les signalements</h3>
+            <p>Consulter et filtrer les pannes déjà déclarées.</p>
+            <span>Voir la liste →</span>
+        </a>
+    </div>
+</section>
+
+<section class="cta">
+    <div>
+        <h2>Une panne dans votre quartier ?</h2>
+        <p>Signalez-la maintenant pour qu'elle soit visible et prise en charge.</p>
+    </div>
+    <a class="btn btn-light btn-lg" asp-controller="Signalements" asp-action="Create">Signaler une panne</a>
+</section>

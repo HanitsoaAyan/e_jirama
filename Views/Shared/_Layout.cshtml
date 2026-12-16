@@ -1,0 +1,84 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - e-JIRAMA</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/Home.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Navigation principale">
+            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <img class="brand-logo" src="~/images/energie.jpg" alt="Logo e-JIRAMA" />
+                <span class="brand-text">e-JIRAMA</span>
+            </a>
+            <ul class="nav-links">
+                <li><a asp-controller="Home" asp-action="Index">Accueil</a></li>
+                <li><a asp-controller="Service" asp-action="Index">Service</a></li>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (User.IsInRole("JIRAMA"))
+                    {
+                        <li><a asp-controller="Dashboard" asp-action="Index">Tableau de bord</a></li>
+                        <li><a asp-controller="Plaintes" asp-action="Index">Plaintes</a></li>
+                    }
+                    else
+                    {
+                        <li><a asp-controller="Plaintes" asp-action="Create">Plainte</a></li>
+                    }
+                    <li><a asp-controller="Signalements" asp-action="Index">Signalements</a></li>
+                    <li><a asp-controller="Factures" asp-action="Index">Factures</a></li>
+                }
+            </ul>
+            <div class="nav-actions">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="user-name">@User.Identity.Name</span>
+                    <form asp-controller="Compte" asp-action="Deconnexion" method="post">
+                        <button type="submit" class="btn btn-nav-outline">Déconnexion</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-nav-ghost" asp-area="" asp-controller="Compte" asp-action="Connexion">Connexion</a>
+                    <a class="btn btn-nav-primary" asp-area="" asp-controller="Compte" asp-action="Inscription">Inscription</a>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="site-main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div>
+                <p class="footer-brand">e-JIRAMA</p>
+            </div>
+            <nav class="footer-links" aria-label="Liens de pied de page">
+                <a asp-area="" asp-controller="Home" asp-action="Index">Accueil</a>
+                <a asp-area="" asp-controller="Service" asp-action="Index">Service</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-area="" asp-controller="Signalements" asp-action="Index">Signalements</a>
+                    <a asp-area="" asp-controller="Factures" asp-action="Index">Factures</a>
+                }
+                else
+                {
+                    <a asp-area="" asp-controller="Compte" asp-action="Connexion">Connexion</a>
+                    <a asp-area="" asp-controller="Compte" asp-action="Inscription">Inscription</a>
+                }
+            </nav>
+            <p class="footer-copy">&copy; 2026 e-JIRAMA</p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = "Plainte";
+}
+
+<section class="section">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Réclamation</p>
+            <h1>Déposer une plainte</h1>
+            <p class="page-lead">Tu peux te plaindre en anonyme, sans compte et sans donner ton nom. Tu recevras un numéro de ticket pour suivre ta plainte.</p>
+        </div>
+    </div>
+
+    <div class="plainte-layout">
+        <form class="plainte-form" method="post" enctype="multipart/form-data">
+            <label class="plainte-anonyme">
+                <input type="checkbox" id="anonyme" name="anonyme" checked />
+                Rester anonyme
+            </label>
+            <p class="plainte-note">Si tu restes anonyme, ton nom n'est pas demandé. Garde bien ton numéro de ticket : c'est lui qui te permettra de suivre ta plainte.</p>
+
+            <div>
+                <label class="form-label" for="type">Type de plainte</label>
+                <select class="form-select" id="type" name="type" required>
+                    <option value="">Choisir...</option>
+                    <option value="electricite">Électricité</option>
+                    <option value="eau">Eau</option>
+                    <option value="facturation">Facturation</option>
+                    <option value="compteur">Compteur</option>
+                    <option value="autre">Autre</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="form-label" for="quartier">Quartier</label>
+                <input class="form-control" id="quartier" name="quartier" type="text" placeholder="Ex. Tsiadana" required />
+            </div>
+
+            <div>
+                <label class="form-label" for="description">Description du problème</label>
+                <textarea class="form-control" id="description" name="description" rows="5" placeholder="Décris ce qui se passe, depuis quand, et ce que tu as déjà essayé." required></textarea>
+            </div>
+
+            <div>
+                <label class="form-label" for="photo">Photo (optionnel)</label>
+                <input class="form-control" id="photo" name="photo" type="file" accept="image/*" />
+            </div>
+
+            <div class="plainte-contact">
+                <h2>Recevoir la réponse (optionnel)</h2>
+                <p>Laisse un téléphone ou un email seulement si tu veux recevoir la réponse par SMS ou email. Sans contact, tu suivras ta plainte avec ton numéro de ticket.</p>
+
+                <div>
+                    <label class="form-label" for="telephone">Téléphone (optionnel)</label>
+                    <input class="form-control" id="telephone" name="telephone" type="tel" placeholder="034 00 000 00" />
+                </div>
+
+                <div>
+                    <label class="form-label" for="email">Email (optionnel)</label>
+                    <input class="form-control" id="email" name="email" type="email" placeholder="exemple@mail.com" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary btn-lg" type="submit">Envoyer ma plainte</button>
+            </div>
+        </form>
+
+        <aside class="plainte-suivi-box">
+            <h2>Suivre une plainte</h2>
+            <p>Tu as déjà un numéro de ticket ? Entre-le pour voir où en est ta plainte, même en anonyme.</p>
+            <form method="get" asp-controller="Plaintes" asp-action="Suivi">
+                <label class="form-label" for="ticket">Numéro de ticket</label>
+                <input class="form-control" id="ticket" name="ticket" type="text" placeholder="Ex. EJ-2026-0001" required />
+                <button class="btn btn-outline-primary" type="submit">Voir le suivi</button>
+            </form>
+        </aside>
+    </div>
+</section>

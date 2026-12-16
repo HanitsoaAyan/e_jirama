@@ -1,0 +1,49 @@
+@model e_JIRAMA.Models.ConnexionViewModel
+
+@{
+    ViewData["Title"] = "Connexion";
+}
+
+<section class="section">
+    <div class="auth-layout">
+        <div class="auth-intro auth-intro-image">
+            <p class="eyebrow">Mon compte e-JIRAMA</p>
+            <h1>Bon retour parmi nous</h1>
+            <p class="page-lead">Connecte-toi pour voir tes factures, les payer en ligne et suivre tes signalements.</p>
+            <ul class="auth-points">
+                <li>Factures et paiement Mobile Money</li>
+                <li>Signalements avec tes données</li>
+                <li>Suivi Reçu, En cours, Résolu</li>
+            </ul>
+        </div>
+
+        <form class="auth-card" method="post">
+            <h2>Connexion</h2>
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div>
+                <label class="form-label" for="email">Email</label>
+                <input class="form-control" id="email" asp-for="Email" type="email" placeholder="exemple@mail.com" autocomplete="email" required />
+            </div>
+
+            <div>
+                <label class="form-label" for="motDePasse">Mot de passe</label>
+                <input class="form-control" id="motDePasse" asp-for="MotDePasse" type="password" placeholder="Ton mot de passe" autocomplete="current-password" required />
+            </div>
+
+            <div class="auth-row">
+                <label class="auth-remember">
+                    <input asp-for="SeSouvenir" type="checkbox" />
+                    Se souvenir de moi
+                </label>
+                <a href="#">Mot de passe oublié ?</a>
+            </div>
+
+            <button class="btn btn-primary btn-lg auth-submit" type="submit">Se connecter</button>
+
+            <p class="auth-switch">Pas encore de compte ?
+                <a asp-controller="Compte" asp-action="Inscription">Créer un compte</a>
+            </p>
+        </form>
+    </div>
+</section>
