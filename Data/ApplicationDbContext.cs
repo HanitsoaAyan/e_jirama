@@ -14,6 +14,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Coupure> Coupures => Set<Coupure>();
     public DbSet<ServiceJirama> Services => Set<ServiceJirama>();
     public DbSet<Equipe> Equipes => Set<Equipe>();
+    public DbSet<Plainte> Plaintes => Set<Plainte>();
+    public DbSet<Signalement> Signalements => Set<Signalement>();
+    public DbSet<Facture> Factures => Set<Facture>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

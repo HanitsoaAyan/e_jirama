@@ -1,0 +1,61 @@
+@model List<e_JIRAMA.Models.Facture>
+@{
+    ViewData["Title"] = "Mes factures";
+    var nomsMois = new[] { "", "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre" };
+    var ordre = Model.OrderBy(f => f.Annee).ThenBy(f => f.Mois).ToList();
+    var maxTotal = ordre.Any() ? ordre.Max(f => f.Total) : 1;
+}
+
+<section class="section">
+    <p class="eyebrow">Espace client</p>
+    <h1>Mes factures</h1>
+    <p>@ViewData["NomClient"] — @ViewData["QuartierClient"]</p>
+    @if (User.IsInRole("JIRAMA"))
+    {
+        <p><a class="btn-action" asp-controller="Factures" asp-action="Create">Envoyer une facture à un client</a></p>
+    }
+
+    <div class="factures-comparaison">
+        <h2>Comparaison des derniers mois</h2>
+        @for (var i = 0; i < ordre.Count; i++)
+        {
+            var facture = ordre[i];
+            var largeur = (double)(facture.Total / maxTotal * 100);
+            <div class="facture-barre-ligne">
+                <span>@nomsMois[facture.Mois] @facture.Annee</span>
+                <div class="facture-barre-fond"><div class="facture-barre" style="width:@largeur.ToString("0", System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+                <strong>@facture.Total.ToString("0") Ar</strong>
+                @if (i > 0)
+                {
+                    var difference = facture.Total - ordre[i - 1].Total;
+                    <span class="@(difference > 0 ? "difference-hausse" : "difference-baisse")">
+                        @(difference > 0 ? "+" : "")@difference.ToString("0") Ar par rapport au mois précédent
+                    </span>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="signalements-grid">
+        @foreach (var facture in Model)
+        {
+            <article class="signalement-card">
+                <h2>@nomsMois[facture.Mois] @facture.Annee</h2>
+                <p><strong>Numéro :</strong> @facture.Numero</p>
+                @if (User.IsInRole("JIRAMA"))
+                {
+                    <p><strong>Client :</strong> @facture.Utilisateur?.NomComplet — @facture.Utilisateur?.Email</p>
+                }
+                <p><strong>Électricité :</strong> @facture.ElectriciteAncienIndex.ToString("0") → @facture.ElectriciteNouvelIndex.ToString("0"), soit @facture.ElectriciteConsommation.ToString("0") kWh — @facture.ElectriciteMontant.ToString("0") Ar</p>
+                <p><strong>Eau :</strong> @facture.EauAncienIndex.ToString("0") → @facture.EauNouvelIndex.ToString("0"), soit @facture.EauConsommation.ToString("0") m3 — @facture.EauMontant.ToString("0") Ar</p>
+                <p><strong>Total :</strong> @facture.Total.ToString("0") Ar</p>
+                <p><strong>Net à payer :</strong> @facture.NetAPayer.ToString("0") Ar</p>
+                <p><strong>Statut :</strong> @facture.Statut</p>
+                <p class="plainte-card-actions">
+                    <a class="btn-action-outline" asp-controller="Factures" asp-action="Details" asp-route-id="@facture.Id">Voir la facture</a>
+                    <a class="btn-action-outline" asp-controller="Factures" asp-action="Pdf" asp-route-id="@facture.Id">PDF</a>
+                </p>
+            </article>
+        }
+    </div>
+</section>

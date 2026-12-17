@@ -1,0 +1,46 @@
+@model e_JIRAMA.Models.SignalementCreateViewModel
+@{
+    ViewData["Title"] = "Signaler un problème";
+}
+
+<section class="plainte-layout">
+    <div>
+        <p class="eyebrow">Espace client</p>
+        <h1>Signaler un problème</h1>
+        <p>Écris le type de signalement, le quartier, le lieu précis et la description. Tu peux ajouter une photo du problème pour que la JIRAMA le repère plus facilement.</p>
+        <p><a class="btn-action-outline" asp-controller="Signalements" asp-action="Index">Voir mes signalements</a></p>
+    </div>
+
+    <form class="plainte-form" asp-controller="Signalements" asp-action="Create" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <label class="form-label" asp-for="Type">Type de signalement</label>
+        <input class="form-control" asp-for="Type" placeholder="Exemple : câble tombé, fuite d'eau, poteau cassé" />
+        <span asp-validation-for="Type" class="text-danger"></span>
+
+        <div class="form-row">
+            <div>
+                <label class="form-label" asp-for="Quartier">Quartier</label>
+                <input class="form-control" asp-for="Quartier" placeholder="Quartier du problème" />
+                <span asp-validation-for="Quartier" class="text-danger"></span>
+            </div>
+            <div>
+                <label class="form-label" asp-for="Lieu">Lieu</label>
+                <input class="form-control" asp-for="Lieu" placeholder="Rue, repère, endroit précis" />
+                <span asp-validation-for="Lieu" class="text-danger"></span>
+            </div>
+        </div>
+
+        <label class="form-label" asp-for="Description">Description du problème</label>
+        <textarea class="form-control" asp-for="Description" rows="4" placeholder="Décris le problème"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+
+        <label class="form-label" asp-for="Photo">Photo du problème</label>
+        <input class="form-control" asp-for="Photo" type="file" accept="image/*" />
+        <span asp-validation-for="Photo" class="text-danger"></span>
+
+        <div class="form-actions">
+            <button class="btn-action" type="submit">Envoyer le signalement</button>
+        </div>
+    </form>
+</section>

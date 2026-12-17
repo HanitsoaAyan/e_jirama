@@ -544,6 +544,145 @@ namespace e_JIRAMA.Migrations
                         });
                 });
 
+            modelBuilder.Entity("e_JIRAMA.Models.Facture", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Annee")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("DateEdition")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("DateLimitePaiement")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("DatePaiement")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("DejaPaye")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("EauAncienIndex")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("EauConsommation")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("EauMontant")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("EauNouvelIndex")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("EauPrixUnitaire")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("ElectriciteAncienIndex")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("ElectriciteConsommation")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("ElectriciteMontant")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("ElectriciteNouvelIndex")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("ElectricitePrixUnitaire")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("Mois")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MoyenPaiement")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("NetAPayer")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Numero")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Redevance")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Taxes")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("UtilisateurId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UtilisateurId");
+
+                    b.ToTable("Factures");
+                });
+
+            modelBuilder.Entity("e_JIRAMA.Models.Plainte", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Anonyme")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("DateCreation")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reponse")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Telephone")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Ticket")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UtilisateurId")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UtilisateurId");
+
+                    b.ToTable("Plaintes");
+                });
+
             modelBuilder.Entity("e_JIRAMA.Models.ServiceJirama", b =>
                 {
                     b.Property<int>("Id")
@@ -760,6 +899,57 @@ namespace e_JIRAMA.Migrations
                         });
                 });
 
+            modelBuilder.Entity("e_JIRAMA.Models.Signalement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DateCreation")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly?>("DateReparationPrevue")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Lieu")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Photo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Quartier")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reponse")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UtilisateurId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UtilisateurId");
+
+                    b.ToTable("Signalements");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -809,6 +999,37 @@ namespace e_JIRAMA.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("e_JIRAMA.Models.Facture", b =>
+                {
+                    b.HasOne("e_JIRAMA.Models.ApplicationUser", "Utilisateur")
+                        .WithMany()
+                        .HasForeignKey("UtilisateurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Utilisateur");
+                });
+
+            modelBuilder.Entity("e_JIRAMA.Models.Plainte", b =>
+                {
+                    b.HasOne("e_JIRAMA.Models.ApplicationUser", "Utilisateur")
+                        .WithMany()
+                        .HasForeignKey("UtilisateurId");
+
+                    b.Navigation("Utilisateur");
+                });
+
+            modelBuilder.Entity("e_JIRAMA.Models.Signalement", b =>
+                {
+                    b.HasOne("e_JIRAMA.Models.ApplicationUser", "Utilisateur")
+                        .WithMany()
+                        .HasForeignKey("UtilisateurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Utilisateur");
                 });
 #pragma warning restore 612, 618
         }

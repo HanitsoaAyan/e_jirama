@@ -1,0 +1,76 @@
+@model e_JIRAMA.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord JIRAMA";
+}
+
+<section class="section">
+    <p class="eyebrow">Espace JIRAMA</p>
+    <h1>Tableau de bord</h1>
+
+    <div class="dashboard-grid">
+        <article class="dashboard-card">
+            <h2>Plaintes</h2>
+            <p class="dashboard-nombre">@Model.PlaintesTotal</p>
+            <p>Reçues : @Model.PlaintesRecues</p>
+            <p>En cours : @Model.PlaintesEnCours</p>
+            <p>Résolues : @Model.PlaintesResolues</p>
+            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Plaintes" asp-action="Index">Voir les plaintes</a></p>
+        </article>
+
+        <article class="dashboard-card">
+            <h2>Signalements</h2>
+            <p class="dashboard-nombre">@Model.SignalementsTotal</p>
+            <p>Reçus : @Model.SignalementsRecus</p>
+            <p>En cours : @Model.SignalementsEnCours</p>
+            <p>Réparés : @Model.SignalementsRepares</p>
+            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Signalements" asp-action="Index">Voir les signalements</a></p>
+        </article>
+
+        <article class="dashboard-card">
+            <h2>Factures</h2>
+            <p class="dashboard-nombre">@Model.FacturesTotal</p>
+            <p>À payer : @Model.FacturesAPayer, soit @Model.MontantAPayer.ToString("0") Ar</p>
+            <p>Payées : @Model.FacturesPayees, soit @Model.MontantPaye.ToString("0") Ar</p>
+            <p class="plainte-card-actions">
+                <a class="btn-action" asp-controller="Factures" asp-action="Index">Voir les factures</a>
+                <a class="btn-action-outline" asp-controller="Factures" asp-action="Create">Envoyer une facture</a>
+            </p>
+        </article>
+
+        <article class="dashboard-card">
+            <h2>Services et équipes</h2>
+            <p class="dashboard-nombre">@Model.CoupuresTotal</p>
+            <p>Coupures annoncées</p>
+            <p>Interventions programmées : @Model.ServicesTotal</p>
+            <p>Équipes en service : @Model.EquipesEnService</p>
+            <p>Équipes disponibles : @Model.EquipesDisponibles</p>
+            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Service" asp-action="Index">Voir les services</a></p>
+        </article>
+    </div>
+
+    <div class="dashboard-listes">
+        <article class="dashboard-card">
+            <h2>Dernières plaintes</h2>
+            @foreach (var plainte in Model.DernieresPlaintes)
+            {
+                <p><strong>@plainte.Ticket</strong> — @plainte.Type — @plainte.Statut</p>
+            }
+        </article>
+
+        <article class="dashboard-card">
+            <h2>Derniers signalements</h2>
+            @foreach (var signalement in Model.DerniersSignalements)
+            {
+                <p><strong>@signalement.Type</strong> — @signalement.Quartier — @signalement.Statut</p>
+            }
+        </article>
+
+        <article class="dashboard-card">
+            <h2>Dernières factures</h2>
+            @foreach (var facture in Model.DernieresFactures)
+            {
+                <p><strong>@facture.Numero</strong> — @facture.Utilisateur?.NomComplet — @facture.Total.ToString("0") Ar — @facture.Statut</p>
+            }
+        </article>
+    </div>
+</section>

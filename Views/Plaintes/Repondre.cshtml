@@ -1,0 +1,46 @@
+@model e_JIRAMA.Models.Plainte
+@{
+    ViewData["Title"] = "Répondre à la plainte";
+}
+
+<section class="section">
+    <p class="eyebrow">Espace JIRAMA</p>
+    <h1>@Model.Ticket — @Model.Type</h1>
+
+    <article class="plainte-form">
+        <p>@Model.Description</p>
+        <p><strong>Date :</strong> @Model.DateCreation.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+        @if (Model.Anonyme)
+        {
+            <p><strong>Plainte anonyme</strong> : aucun email ni téléphone. La réponse sera visible avec le numéro de ticket.</p>
+        }
+        else
+        {
+            <p><strong>Client :</strong> @Model.Utilisateur?.NomComplet</p>
+            <p><strong>Email :</strong> @Model.Email</p>
+            <p><strong>Téléphone :</strong> @Model.Telephone</p>
+        }
+        <p><strong>Statut actuel :</strong> @Model.Statut</p>
+        @if (!string.IsNullOrWhiteSpace(Model.Reponse))
+        {
+            <p><strong>Réponse actuelle :</strong> @Model.Reponse</p>
+        }
+    </article>
+
+    <form class="plainte-form" asp-controller="Plaintes" asp-action="Repondre" asp-route-id="@Model.Id" method="post">
+        <label class="form-label" for="statut">Statut</label>
+        <select class="form-select" id="statut" name="statut">
+            <option selected="@(Model.Statut == "Reçu")">Reçu</option>
+            <option selected="@(Model.Statut == "En cours")">En cours</option>
+            <option selected="@(Model.Statut == "Résolu")">Résolu</option>
+        </select>
+
+        <label class="form-label" for="reponse">Réponse au client, seulement si tu veux répondre</label>
+        <textarea class="form-control" id="reponse" name="reponse" rows="5" placeholder="Écris ta réponse, ou laisse vide pour changer seulement le statut">@Model.Reponse</textarea>
+
+        <div class="form-actions">
+            <button class="btn-action" type="submit">Enregistrer</button>
+            <a class="btn-action-outline" asp-controller="Plaintes" asp-action="Index">Retour aux plaintes</a>
+        </div>
+    </form>
+</section>

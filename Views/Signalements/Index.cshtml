@@ -1,0 +1,73 @@
+@model List<e_JIRAMA.Models.Signalement>
+@{
+    ViewData["Title"] = "Mes signalements";
+}
+
+<section class="section">
+    <p class="eyebrow">@(User.IsInRole("JIRAMA") ? "Espace JIRAMA" : "Espace client")</p>
+    <h1>@(User.IsInRole("JIRAMA") ? "Signalements des clients" : "Mes signalements")</h1>
+    @if (!User.IsInRole("JIRAMA"))
+    {
+        <p><a class="btn-action" asp-controller="Signalements" asp-action="Create">Créer un signalement</a></p>
+    }
+    else
+    {
+        <form class="plainte-search" method="get" asp-controller="Signalements" asp-action="Index">
+            <label class="form-label" for="statut">Filtrer par statut</label>
+            <select class="form-select" id="statut" name="statut">
+                <option value="">Tous les statuts</option>
+                <option selected="@(ViewData["StatutRecherche"] as string == "Reçu")">Reçu</option>
+                <option selected="@(ViewData["StatutRecherche"] as string == "Repéré par la JIRAMA")">Repéré par la JIRAMA</option>
+                <option selected="@(ViewData["StatutRecherche"] as string == "En évaluation")">En évaluation</option>
+                <option selected="@(ViewData["StatutRecherche"] as string == "En cours de réparation")">En cours de réparation</option>
+                <option selected="@(ViewData["StatutRecherche"] as string == "Réparé")">Réparé</option>
+            </select>
+            <button class="btn-action" type="submit">Filtrer</button>
+        </form>
+    }
+
+    @if (!Model.Any())
+    {
+        <p>@(User.IsInRole("JIRAMA") ? "Aucun signalement pour le moment." : "Tu n'as encore envoyé aucun signalement.")</p>
+    }
+    else
+    {
+        <div class="signalements-grid">
+            @foreach (var signalement in Model)
+            {
+                <article class="signalement-card">
+                    @if (!string.IsNullOrWhiteSpace(signalement.Photo))
+                    {
+                        <img class="signalement-photo" src="@signalement.Photo" alt="Photo du signalement @signalement.Type" />
+                    }
+                    <h2>@signalement.Type</h2>
+                    @if (User.IsInRole("JIRAMA"))
+                    {
+                        <p><strong>Client :</strong> @signalement.Utilisateur?.NomComplet — @signalement.Utilisateur?.Email — @signalement.Utilisateur?.PhoneNumber</p>
+                    }
+                    <p><strong>Quartier :</strong> @signalement.Quartier</p>
+                    <p><strong>Lieu :</strong> @signalement.Lieu</p>
+                    <p>@signalement.Description</p>
+                    <p><strong>Statut :</strong> @signalement.Statut</p>
+                    <p><strong>Date :</strong> @signalement.DateCreation.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                    @if (!string.IsNullOrWhiteSpace(signalement.Reponse))
+                    {
+                        <p><strong>Réponse JIRAMA :</strong> @signalement.Reponse</p>
+                    }
+                    else
+                    {
+                        <p><strong>Réponse JIRAMA :</strong> en attente</p>
+                    }
+                    @if (signalement.DateReparationPrevue is not null)
+                    {
+                        <p><strong>Réparation prévue :</strong> @signalement.DateReparationPrevue.Value.ToString("dd/MM/yyyy")</p>
+                    }
+                    @if (User.IsInRole("JIRAMA"))
+                    {
+                        <p class="plainte-card-actions"><a class="btn-action" asp-controller="Signalements" asp-action="Repondre" asp-route-id="@signalement.Id">Voir et répondre</a></p>
+                    }
+                </article>
+            }
+        </div>
+    }
+</section>

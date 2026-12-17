@@ -1,0 +1,52 @@
+@model e_JIRAMA.Models.Signalement
+@{
+    ViewData["Title"] = "Répondre au signalement";
+}
+
+<section class="section">
+    <p class="eyebrow">Espace JIRAMA</p>
+    <h1>@Model.Type</h1>
+
+    <article class="plainte-form">
+        @if (!string.IsNullOrWhiteSpace(Model.Photo))
+        {
+            <img class="signalement-photo" src="@Model.Photo" alt="Photo du signalement @Model.Type" />
+        }
+        <p><strong>Client :</strong> @Model.Utilisateur?.NomComplet — @Model.Utilisateur?.Email — @Model.Utilisateur?.PhoneNumber</p>
+        <p><strong>Quartier :</strong> @Model.Quartier</p>
+        <p><strong>Lieu :</strong> @Model.Lieu</p>
+        <p>@Model.Description</p>
+        <p><strong>Date :</strong> @Model.DateCreation.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+        <p><strong>Statut actuel :</strong> @Model.Statut</p>
+        @if (!string.IsNullOrWhiteSpace(Model.Reponse))
+        {
+            <p><strong>Réponse actuelle :</strong> @Model.Reponse</p>
+        }
+        @if (Model.DateReparationPrevue is not null)
+        {
+            <p><strong>Réparation prévue :</strong> @Model.DateReparationPrevue.Value.ToString("dd/MM/yyyy")</p>
+        }
+    </article>
+
+    <form class="plainte-form" asp-controller="Signalements" asp-action="Repondre" asp-route-id="@Model.Id" method="post">
+        <label class="form-label" for="statut">Statut</label>
+        <select class="form-select" id="statut" name="statut">
+            <option selected="@(Model.Statut == "Reçu")">Reçu</option>
+            <option selected="@(Model.Statut == "Repéré par la JIRAMA")">Repéré par la JIRAMA</option>
+            <option selected="@(Model.Statut == "En évaluation")">En évaluation</option>
+            <option selected="@(Model.Statut == "En cours de réparation")">En cours de réparation</option>
+            <option selected="@(Model.Statut == "Réparé")">Réparé</option>
+        </select>
+
+        <label class="form-label" for="reponse">Réponse au client</label>
+        <textarea class="form-control" id="reponse" name="reponse" rows="5" placeholder="Exemple : Nous avons bien reçu votre signalement, nous allons l'évaluer et le réparer au plus vite.">@Model.Reponse</textarea>
+
+        <label class="form-label" for="dateReparationPrevue">Date de réparation prévue</label>
+        <input class="form-control" id="dateReparationPrevue" name="dateReparationPrevue" type="date" value="@Model.DateReparationPrevue?.ToString("yyyy-MM-dd")" />
+
+        <div class="form-actions">
+            <button class="btn-action" type="submit">Envoyer la réponse</button>
+            <a class="btn-action-outline" asp-controller="Signalements" asp-action="Index">Retour aux signalements</a>
+        </div>
+    </form>
+</section>

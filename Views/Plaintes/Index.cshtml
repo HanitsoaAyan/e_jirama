@@ -1,0 +1,61 @@
+@model List<e_JIRAMA.Models.Plainte>
+@{
+    ViewData["Title"] = "Mes plaintes";
+}
+
+<section class="section">
+    <p class="eyebrow">Espace client</p>
+    <h1>@(User.IsInRole("JIRAMA") ? "Plaintes des clients" : "Mes plaintes")</h1>
+    @if (!User.IsInRole("JIRAMA"))
+    {
+        <p><a class="btn-action" asp-controller="Plaintes" asp-action="Create">Créer une plainte</a></p>
+    }
+
+    <form class="plainte-search" method="get" asp-controller="Plaintes" asp-action="Index">
+        <label class="form-label" for="ticket">@(User.IsInRole("JIRAMA") ? "Rechercher par numéro de ticket" : "Suivre une plainte anonyme avec son numéro de ticket")</label>
+        <input class="form-control" id="ticket" name="ticket" value="@ViewData["TicketRecherche"]" placeholder="EJ-2026-0001" />
+        <button class="btn-action" type="submit">Rechercher</button>
+    </form>
+
+    @if (ViewData["TicketTrouve"] is false)
+    {
+        <p class="text-danger">Aucune plainte trouvée avec ce numéro de ticket.</p>
+    }
+
+    @if (!Model.Any())
+    {
+        <p>Tu n'as encore déposé aucune plainte.</p>
+    }
+    else
+    {
+        @foreach (var plainte in Model)
+        {
+            <article class="plainte-form">
+                <h2>@plainte.Ticket — @plainte.Type</h2>
+                <p>@plainte.Description</p>
+                <p><strong>Statut :</strong> @plainte.Statut</p>
+                <p><strong>Date :</strong> @plainte.DateCreation.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                <p>@(plainte.Anonyme ? "Plainte anonyme" : $"Email : {plainte.Email} — Téléphone : {plainte.Telephone ?? "Non précisé"}")</p>
+                @if (User.IsInRole("JIRAMA") && !plainte.Anonyme)
+                {
+                    <p><strong>Client :</strong> @plainte.Utilisateur?.NomComplet</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(plainte.Reponse))
+                {
+                    <p><strong>Réponse JIRAMA :</strong> @plainte.Reponse</p>
+                }
+                else
+                {
+                    <p><strong>Réponse JIRAMA :</strong> en attente</p>
+                }
+                <p class="plainte-card-actions">
+                    <a class="btn-action-outline" asp-controller="Plaintes" asp-action="Pdf" asp-route-ticket="@plainte.Ticket">Télécharger le PDF</a>
+                    @if (User.IsInRole("JIRAMA"))
+                    {
+                        <a class="btn-action" asp-controller="Plaintes" asp-action="Repondre" asp-route-id="@plainte.Id">Voir et répondre</a>
+                    }
+                </p>
+            </article>
+        }
+    }
+</section>

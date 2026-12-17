@@ -1,0 +1,24 @@
+@model e_JIRAMA.Models.Plainte
+@{
+    ViewData["Title"] = "Plainte reçue";
+}
+
+<section class="section">
+    <p class="eyebrow">Plainte reçue</p>
+    <h1>Ton numéro de ticket : @Model.Ticket</h1>
+    <p><strong>Type :</strong> @Model.Type</p>
+    <p>@Model.Description</p>
+    <p><strong>Statut :</strong> @Model.Statut</p>
+    @if (Model.Anonyme)
+    {
+        <p>Plainte anonyme : conserve bien ce numéro de ticket pour la suivre.</p>
+    }
+    else
+    {
+        <p>Email : @Model.Email — Téléphone : @Model.Telephone</p>
+    }
+    <p>
+        <a class="btn-action" asp-controller="Plaintes" asp-action="Pdf" asp-route-ticket="@Model.Ticket">Télécharger le PDF</a>
+        <a class="btn-action-outline" asp-controller="Plaintes" asp-action="Index">Voir mes plaintes</a>
+    </p>
+</section>

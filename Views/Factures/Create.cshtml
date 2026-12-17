@@ -1,0 +1,88 @@
+@model e_JIRAMA.Models.FactureCreateViewModel
+@{
+    ViewData["Title"] = "Envoyer une facture";
+    var clients = ViewData["Clients"] as List<e_JIRAMA.Models.ApplicationUser> ?? new List<e_JIRAMA.Models.ApplicationUser>();
+    var nomsMois = new[] { "", "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre" };
+}
+
+<section class="section">
+    <p class="eyebrow">Espace JIRAMA</p>
+    <h1>Envoyer une facture à un client</h1>
+    <p>Choisis le client, écris les relevés électricité et eau. Le site calcule la consommation, les montants et le net à payer, puis la facture apparaît chez le client.</p>
+
+    <form class="plainte-form" asp-controller="Factures" asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <label class="form-label" asp-for="UtilisateurId">Client</label>
+        <select class="form-select" asp-for="UtilisateurId">
+            <option value="">Choisis un client</option>
+            @foreach (var client in clients)
+            {
+                <option value="@client.Id">@client.NomComplet — @client.Email — @client.Quartier</option>
+            }
+        </select>
+        <span asp-validation-for="UtilisateurId" class="text-danger"></span>
+
+        <div class="form-row">
+            <div>
+                <label class="form-label" asp-for="Mois">Mois</label>
+                <select class="form-select" asp-for="Mois">
+                    @for (var mois = 1; mois <= 12; mois++)
+                    {
+                        <option value="@mois">@nomsMois[mois]</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label" asp-for="Annee">Année</label>
+                <input class="form-control" asp-for="Annee" type="number" />
+            </div>
+        </div>
+
+        <h2>Électricité</h2>
+        <div class="form-row">
+            <div>
+                <label class="form-label" asp-for="ElectriciteAncienIndex">Ancien index</label>
+                <input class="form-control" asp-for="ElectriciteAncienIndex" type="number" step="any" />
+            </div>
+            <div>
+                <label class="form-label" asp-for="ElectriciteNouvelIndex">Nouvel index</label>
+                <input class="form-control" asp-for="ElectriciteNouvelIndex" type="number" step="any" />
+                <span asp-validation-for="ElectriciteNouvelIndex" class="text-danger"></span>
+            </div>
+        </div>
+        <label class="form-label" asp-for="ElectricitePrixUnitaire">Prix unitaire électricité (Ar/kWh)</label>
+        <input class="form-control" asp-for="ElectricitePrixUnitaire" type="number" step="any" />
+
+        <h2>Eau</h2>
+        <div class="form-row">
+            <div>
+                <label class="form-label" asp-for="EauAncienIndex">Ancien index</label>
+                <input class="form-control" asp-for="EauAncienIndex" type="number" step="any" />
+            </div>
+            <div>
+                <label class="form-label" asp-for="EauNouvelIndex">Nouvel index</label>
+                <input class="form-control" asp-for="EauNouvelIndex" type="number" step="any" />
+                <span asp-validation-for="EauNouvelIndex" class="text-danger"></span>
+            </div>
+        </div>
+        <label class="form-label" asp-for="EauPrixUnitaire">Prix unitaire eau (Ar/m3)</label>
+        <input class="form-control" asp-for="EauPrixUnitaire" type="number" step="any" />
+
+        <div class="form-row">
+            <div>
+                <label class="form-label" asp-for="Redevance">Redevance (Ar)</label>
+                <input class="form-control" asp-for="Redevance" type="number" step="any" />
+            </div>
+            <div>
+                <label class="form-label" asp-for="Taxes">Taxes et redevances (Ar)</label>
+                <input class="form-control" asp-for="Taxes" type="number" step="any" />
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn-action" type="submit">Envoyer la facture au client</button>
+            <a class="btn-action-outline" asp-controller="Factures" asp-action="Index">Retour aux factures</a>
+        </div>
+    </form>
+</section>

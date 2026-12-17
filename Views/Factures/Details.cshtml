@@ -1,0 +1,88 @@
+@model e_JIRAMA.Models.Facture
+@{
+    ViewData["Title"] = "Facture";
+    var nomsMois = new[] { "", "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre" };
+}
+
+<section class="section">
+    <p><a class="btn-action-outline" asp-controller="Factures" asp-action="Index">Retour à mes factures</a></p>
+
+    <article class="facture-papier">
+        <div class="facture-entete">
+            <div>
+                <p class="facture-logo">JIRAMA</p>
+                <p>Jiro sy Rano Malagasy</p>
+            </div>
+            <div>
+                <h1>JIRO SY RANO MALAGASY</h1>
+                <p>140, Rue Rainandriamampandry — BP 200</p>
+            </div>
+        </div>
+
+        <div class="facture-titre">
+            <strong>Votre facture mois de : @nomsMois[Model.Mois] @Model.Annee</strong>
+            <span>Numéro : @Model.Numero</span>
+        </div>
+
+        <div class="facture-infos">
+            <p><strong>Titulaire du compte :</strong> @ViewData["NomClient"]</p>
+            <p><strong>Quartier :</strong> @ViewData["QuartierClient"]</p>
+            <p><strong>Email :</strong> @ViewData["EmailClient"]</p>
+            <p><strong>Date d'édition :</strong> @Model.DateEdition.ToString("dd/MM/yyyy")</p>
+            <p><strong>Date limite de paiement :</strong> @Model.DateLimitePaiement.ToString("dd/MM/yyyy")</p>
+            <p><strong>Statut :</strong> @Model.Statut</p>
+        </div>
+
+        <p class="facture-net">NET À PAYER : @Model.NetAPayer.ToString("0") Ar</p>
+
+        <table class="facture-table">
+            <thead>
+                <tr><th>Votre facture en détail</th><th>Ancien index</th><th>Nouvel index</th><th>Quantité</th><th>Prix unitaire (Ar)</th><th>Montant (Ar)</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>ÉLECTRICITÉ</td>
+                    <td>@Model.ElectriciteAncienIndex.ToString("0")</td>
+                    <td>@Model.ElectriciteNouvelIndex.ToString("0")</td>
+                    <td>@Model.ElectriciteConsommation.ToString("0") kWh</td>
+                    <td>@Model.ElectricitePrixUnitaire.ToString("0")</td>
+                    <td>@Model.ElectriciteMontant.ToString("0")</td>
+                </tr>
+                <tr>
+                    <td>EAU</td>
+                    <td>@Model.EauAncienIndex.ToString("0")</td>
+                    <td>@Model.EauNouvelIndex.ToString("0")</td>
+                    <td>@Model.EauConsommation.ToString("0") m3</td>
+                    <td>@Model.EauPrixUnitaire.ToString("0")</td>
+                    <td>@Model.EauMontant.ToString("0")</td>
+                </tr>
+                <tr><td colspan="5">Redevance</td><td>@Model.Redevance.ToString("0")</td></tr>
+                <tr><td colspan="5">Taxes et redevances</td><td>@Model.Taxes.ToString("0")</td></tr>
+                <tr><td colspan="5"><strong>TOTAL</strong></td><td><strong>@Model.Total.ToString("0")</strong></td></tr>
+                <tr><td colspan="5">Montant déjà payé</td><td>@Model.DejaPaye.ToString("0")</td></tr>
+                <tr><td colspan="5"><strong>NET À PAYER</strong></td><td><strong>@Model.NetAPayer.ToString("0")</strong></td></tr>
+            </tbody>
+        </table>
+
+        @if (Model.Statut == "Payée")
+        {
+            <p><strong>Payée par @Model.MoyenPaiement</strong> le @Model.DatePaiement?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+        }
+        else
+        {
+            <form class="facture-paiement" asp-controller="Factures" asp-action="Payer" asp-route-id="@Model.Id" method="post">
+                <label class="form-label" for="moyenPaiement">Paiement simulé</label>
+                <select class="form-select" id="moyenPaiement" name="moyenPaiement">
+                    <option>MVola</option>
+                    <option>Orange Money</option>
+                    <option>Airtel Money</option>
+                </select>
+                <button class="btn-action" type="submit">Payer @Model.NetAPayer.ToString("0") Ar</button>
+            </form>
+        }
+
+        <p class="plainte-card-actions">
+            <a class="btn-action-outline" asp-controller="Factures" asp-action="Pdf" asp-route-id="@Model.Id">Télécharger le PDF</a>
+        </p>
+    </article>
+</section>
