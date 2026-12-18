@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using e_JIRAMA.Data;
 using e_JIRAMA.Models;
+using e_JIRAMA.Services;
 
 namespace e_JIRAMA.Controllers;
 
@@ -12,11 +13,13 @@ public class SignalementsController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly IWebHostEnvironment _environnement;
+    private readonly ServiceNotifications _notifications;
 
-    public SignalementsController(ApplicationDbContext db, IWebHostEnvironment environnement)
+    public SignalementsController(ApplicationDbContext db, IWebHostEnvironment environnement, ServiceNotifications notifications)
     {
         _db = db;
         _environnement = environnement;
+        _notifications = notifications;
     }
 
     [Authorize(Roles = "Client")]
@@ -53,6 +56,13 @@ public class SignalementsController : Controller
                 var cheminComplet = Path.Combine(dossier, nomFichier);
                 await using var flux = new FileStream(cheminComplet, FileMode.Create);
                 await model.Photo.CopyToAsync(flux);
+                var projet = Directory.GetParent(_environnement.ContentRootPath)?.FullName;
+                if (projet is not null && Directory.Exists(Path.Combine(projet, "wwwroot")))
+                {
+                    var dossierSource = Path.Combine(projet, "wwwroot", "uploads", "signalements");
+                    Directory.CreateDirectory(dossierSource);
+                    System.IO.File.Copy(Path.Combine(dossier, nomFichier), Path.Combine(dossierSource, nomFichier), true);
+                }
                 cheminPhoto = $"/uploads/signalements/{nomFichier}";
             }
         }
@@ -132,6 +142,7 @@ public class SignalementsController : Controller
         }
         signalement.DateReparationPrevue = dateReparationPrevue;
         await _db.SaveChangesAsync();
+        await _notifications.SignalementMisAJour(signalement);
         return RedirectToAction(nameof(Index));
     }
 }

@@ -1,0 +1,35 @@
+@model List<e_JIRAMA.Models.Coupure>
+@{ ViewData["Title"] = "Coupures"; }
+
+<section class="section">
+    <p class="eyebrow">Espace Admin</p>
+    <h1>Coupures</h1>
+    <partial name="_AdminNav" />
+    <p class="dashboard-liens"><a class="btn-action" asp-controller="Admin" asp-action="CoupureForm">Nouvelle coupure</a></p>
+    @if (!Model.Any())
+    {
+        <p class="service-aucun-resultat">Rien pour le moment.</p>
+    }
+    else
+    {
+        <div class="admin-table-bloc">
+            <table class="admin-table">
+                <thead><tr><th>Date</th><th>Type</th><th>Quartier</th><th>Heure</th><th>État</th><th>Actions</th></tr></thead>
+                <tbody>
+
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.Date.ToString("dd/MM/yyyy")</td>
+                        <td><span class="badge @(c.Type == "Eau" ? "badge-water" : "badge-electricity")">@c.Type</span></td>
+                        <td><strong>@c.Quartier</strong><p class="admin-petit">@c.Motif</p></td>
+                        <td>@(c.HeureDebut is null ? "Non précisée" : $"{c.HeureDebut:HH:mm} - {c.HeureFin:HH:mm}")</td>
+                        <td>@c.Etat</td>
+                        <td><div class="admin-actions"><a class="btn-action-outline" asp-controller="Admin" asp-action="CoupureForm" asp-route-id="@c.Id">Modifier</a><form method="post" asp-controller="Admin" asp-action="CoupureSupprimer" asp-route-id="@c.Id" onsubmit="return confirm('Supprimer définitivement cette coupure ? Elle disparaîtra de la page Service.');"><button class="btn-danger" type="submit">Supprimer</button></form></div></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

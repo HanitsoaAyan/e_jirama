@@ -1,0 +1,33 @@
+@model List<e_JIRAMA.Models.Equipe>
+@{ ViewData["Title"] = "Équipes"; }
+
+<section class="section">
+    <p class="eyebrow">Espace Admin</p>
+    <h1>Équipes</h1>
+    <partial name="_AdminNav" />
+    <p class="dashboard-liens"><a class="btn-action" asp-controller="Admin" asp-action="EquipeForm">Nouvelle équipe</a></p>
+    @if (!Model.Any())
+    {
+        <p class="service-aucun-resultat">Rien pour le moment.</p>
+    }
+    else
+    {
+        <div class="admin-table-bloc">
+            <table class="admin-table">
+                <thead><tr><th>Équipe</th><th>État</th><th>Lieu</th><th>Actions</th></tr></thead>
+                <tbody>
+
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td><strong>@e.Nom</strong></td>
+                        <td><span class="badge @(e.Disponible ? "badge-active" : "badge-planned")">@(e.Disponible ? "Disponible" : "En service")</span></td>
+                        <td>@(e.Lieu ?? "Non précisé")</td>
+                        <td><div class="admin-actions"><a class="btn-action-outline" asp-controller="Admin" asp-action="EquipeForm" asp-route-id="@e.Id">Modifier</a><form method="post" asp-controller="Admin" asp-action="EquipeSupprimer" asp-route-id="@e.Id" onsubmit="return confirm('Supprimer définitivement cette équipe ?');"><button class="btn-danger" type="submit">Supprimer</button></form></div></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,35 @@
+@model List<e_JIRAMA.Models.Signalement>
+@{ ViewData["Title"] = "Signalements"; }
+
+<section class="section">
+    <p class="eyebrow">Espace Admin</p>
+    <h1>Signalements</h1>
+    <partial name="_AdminNav" />
+    
+    @if (!Model.Any())
+    {
+        <p class="service-aucun-resultat">Rien pour le moment.</p>
+    }
+    else
+    {
+        <div class="admin-table-bloc">
+            <table class="admin-table">
+                <thead><tr><th>Type</th><th>Quartier et lieu</th><th>Client</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody>
+
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td><strong>@s.Type</strong><p class="admin-petit">@s.Description</p></td>
+                        <td>@s.Quartier<p class="admin-petit">@s.Lieu</p></td>
+                        <td>@s.Utilisateur?.NomComplet</td>
+                        <td>@s.DateCreation.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td><span class="badge badge-planned">@s.Statut</span></td>
+                        <td><div class="admin-actions"><a class="btn-action-outline" asp-controller="Admin" asp-action="SignalementModifier" asp-route-id="@s.Id">Modifier</a><form method="post" asp-controller="Admin" asp-action="SignalementSupprimer" asp-route-id="@s.Id" onsubmit="return confirm('Supprimer définitivement ce signalement ? Le client ne le verra plus.');"><button class="btn-danger" type="submit">Supprimer</button></form></div></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

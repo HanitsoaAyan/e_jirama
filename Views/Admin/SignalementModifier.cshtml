@@ -1,0 +1,23 @@
+@model e_JIRAMA.Models.Signalement
+@{ ViewData["Title"] = "Modifier le signalement"; }
+
+<section class="section">
+    <p class="eyebrow">Espace Admin</p>
+    <h1>Modifier le signalement</h1>
+    <partial name="_AdminNav" />
+    <article class="carte admin-form">
+        @if (!string.IsNullOrWhiteSpace(Model.Photo)) { <img class="carte-photo" src="@Model.Photo" alt="Photo du signalement" /> }
+        <div class="carte-tete"><div><strong>@Model.Type</strong><p>@Model.Quartier · @Model.Lieu · @Model.DateCreation.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p></div><span class="badge badge-planned">@Model.Statut</span></div>
+        <p class="carte-texte">@Model.Description</p>
+        <p class="carte-meta"><span>@Model.Utilisateur?.NomComplet</span><span>@Model.Utilisateur?.PhoneNumber</span></p>
+    </article>
+    <form class="plainte-form admin-form" method="post" asp-controller="Admin" asp-action="SignalementModifier" asp-route-id="@Model.Id">
+        <div><label class="form-label" for="statut">Statut</label><select class="form-select" id="statut" name="statut"><option selected="@(Model.Statut == "Reçu")">Reçu</option><option selected="@(Model.Statut == "Repéré par la JIRAMA")">Repéré par la JIRAMA</option><option selected="@(Model.Statut == "En évaluation")">En évaluation</option><option selected="@(Model.Statut == "En cours de réparation")">En cours de réparation</option><option selected="@(Model.Statut == "Réparé")">Réparé</option></select></div>
+        <div><label class="form-label" for="reponse">Réponse JIRAMA</label><textarea class="form-control" id="reponse" name="reponse">@Model.Reponse</textarea></div>
+        <div><label class="form-label" for="dateReparationPrevue">Date de réparation prévue</label><input class="form-control" id="dateReparationPrevue" name="dateReparationPrevue" type="date" value="@Model.DateReparationPrevue?.ToString("yyyy-MM-dd")" /></div>
+        <div class="form-actions">
+            <button class="btn-action" type="submit">Enregistrer</button>
+            <a class="btn-action-outline" asp-controller="Admin" asp-action="Signalements">Retour</a>
+        </div>
+    </form>
+</section>

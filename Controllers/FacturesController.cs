@@ -8,6 +8,7 @@ using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using e_JIRAMA.Data;
 using e_JIRAMA.Models;
+using e_JIRAMA.Services;
 
 namespace e_JIRAMA.Controllers;
 
@@ -16,11 +17,13 @@ public class FacturesController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _users;
+    private readonly ServiceNotifications _notifications;
 
-    public FacturesController(ApplicationDbContext db, UserManager<ApplicationUser> users)
+    public FacturesController(ApplicationDbContext db, UserManager<ApplicationUser> users, ServiceNotifications notifications)
     {
         _db = db;
         _users = users;
+        _notifications = notifications;
     }
 
     [HttpGet]
@@ -36,6 +39,7 @@ public class FacturesController : Controller
         {
             var toutes = await _db.Factures
                 .Include(f => f.Utilisateur)
+                .Where(f => !f.SupprimeeJirama)
                 .OrderByDescending(f => f.Annee)
                 .ThenByDescending(f => f.Mois)
                 .ToListAsync();
@@ -48,7 +52,7 @@ public class FacturesController : Controller
         await CreerFacturesDemo(utilisateur.Id);
 
         var factures = await _db.Factures
-            .Where(f => f.UtilisateurId == utilisateur.Id)
+            .Where(f => f.UtilisateurId == utilisateur.Id && !f.SupprimeeClient)
             .OrderByDescending(f => f.Annee)
             .ThenByDescending(f => f.Mois)
             .ToListAsync();
@@ -137,6 +141,7 @@ public class FacturesController : Controller
 
         _db.Factures.Add(facture);
         await _db.SaveChangesAsync();
+        await _notifications.FactureEnvoyee(facture);
         return RedirectToAction(nameof(Index));
     }
 
@@ -162,6 +167,63 @@ public class FacturesController : Controller
         }
 
         return RedirectToAction(nameof(Details), new { id = facture.Id });
+    }
+
+
+    [Authorize(Roles = "JIRAMA")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Supprimer(int id)
+    {
+        var facture = await _db.Factures.FirstOrDefaultAsync(f => f.Id == id);
+        if (facture is null)
+        {
+            return NotFound();
+        }
+        if (facture.Statut == "Payée")
+        {
+            facture.SupprimeeJirama = true;
+            await _db.SaveChangesAsync();
+        }
+        else
+        {
+            _db.Factures.Remove(facture);
+            await _db.SaveChangesAsync();
+            await _notifications.FactureSupprimee(facture);
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [Authorize(Roles = "JIRAMA")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SupprimerPayees()
+    {
+        var payees = await _db.Factures.Where(f => f.Statut == "Payée" && !f.SupprimeeJirama).ToListAsync();
+        foreach (var facture in payees)
+        {
+            facture.SupprimeeJirama = true;
+        }
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    [Authorize(Roles = "Client")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SupprimerClient(int id)
+    {
+        var facture = await TrouverFacture(id);
+        if (facture is null)
+        {
+            return NotFound();
+        }
+        if (facture.Statut == "Payée")
+        {
+            facture.SupprimeeClient = true;
+            await _db.SaveChangesAsync();
+        }
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]

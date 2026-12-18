@@ -26,6 +26,8 @@ public class Facture
     public string Statut { get; set; } = "À payer";
     public string? MoyenPaiement { get; set; }
     public DateTime? DatePaiement { get; set; }
+    public bool SupprimeeJirama { get; set; }
+    public bool SupprimeeClient { get; set; }
     public string UtilisateurId { get; set; } = string.Empty;
     public ApplicationUser? Utilisateur { get; set; }
 }

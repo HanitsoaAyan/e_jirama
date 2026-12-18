@@ -1,0 +1,52 @@
+@model List<e_JIRAMA.Models.AdminUtilisateurViewModel>
+@{ ViewData["Title"] = "Utilisateurs"; }
+
+<section class="section">
+    <p class="eyebrow">Espace Admin</p>
+    <h1>Utilisateurs</h1>
+    <partial name="_AdminNav" />
+    <div class="admin-table-bloc">
+        <table class="admin-table">
+            <thead><tr><th>Nom</th><th>Quartier</th><th>Rôle</th><th>Factures</th><th>Signalements</th><th>Plaintes</th><th>Actions</th></tr></thead>
+            <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td><strong>@u.Utilisateur.NomComplet</strong><p class="admin-petit">@u.Utilisateur.Email · @u.Utilisateur.PhoneNumber</p></td>
+                    <td>@u.Utilisateur.Quartier</td>
+                    <td>@foreach (var role in u.Roles) { <span class="badge badge-planned">@role</span> }</td>
+                    <td>@u.Factures</td>
+                    <td>@u.Signalements</td>
+                    <td>@u.Plaintes</td>
+                    <td>
+                        @if (u.Utilisateur.Id == ViewData["MonId"] as string)
+                        {
+                            <span class="admin-petit">Ceci est ton compte</span>
+                        }
+                        else if (u.Roles.Contains("Admin"))
+                        {
+                            <span class="admin-petit">Compte Admin protégé</span>
+                        }
+                        else if (!u.Roles.Contains("Client"))
+                        {
+                            <form method="post" asp-controller="Admin" asp-action="UtilisateurSupprimer" asp-route-id="@u.Utilisateur.Id" onsubmit="return confirm('Supprimer ce compte ?');"><button class="btn-danger" type="submit">Supprimer</button></form>
+                        }
+                        else if (u.Utilisateur.AvertissementLimite is not null)
+                        {
+                            <p class="avertissement-etat"><strong>Averti</strong> : @u.Utilisateur.AvertissementMotif<br />Suppression automatique le @u.Utilisateur.AvertissementLimite.Value.ToLocalTime().ToString("dd/MM/yyyy à HH:mm") si rien n'est corrigé.</p>
+                            <form method="post" asp-controller="Admin" asp-action="UtilisateurPardonner" asp-route-id="@u.Utilisateur.Id"><button class="btn-ghost" type="submit">Il a corrigé, retirer l'avertissement</button></form>
+                        }
+                        else
+                        {
+                            <form class="avertissement-form" method="post" asp-controller="Admin" asp-action="UtilisateurAvertir" asp-route-id="@u.Utilisateur.Id" onsubmit="return confirm('Envoyer un avertissement ? Le client aura 3 jours pour corriger, sinon son compte sera supprimé automatiquement.');">
+                                <input name="motif" required placeholder="Ce qu'il a fait de pas bien" />
+                                <button class="btn-danger" type="submit">Avertir, 3 jours</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

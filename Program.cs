@@ -2,10 +2,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using e_JIRAMA.Models;
 using e_JIRAMA.Data;
+using e_JIRAMA.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddScoped<ServiceEmails>();
+
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<ServiceNotifications>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -27,7 +31,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    foreach (var role in new[] { "Client", "JIRAMA" })
+    foreach (var role in new[] { "Client", "JIRAMA", "Admin" })
     {
         if (!await roleManager.RoleExistsAsync(role))
         {
@@ -57,6 +61,28 @@ using (var scope = app.Services.CreateScope())
             await userManager.AddToRoleAsync(admin, "JIRAMA");
         }
     }
+
+    var emailAdmin = app.Configuration["Admin:Email"];
+    var motDePasseAdmin = app.Configuration["Admin:MotDePasse"];
+    if (!string.IsNullOrWhiteSpace(emailAdmin) && !string.IsNullOrWhiteSpace(motDePasseAdmin))
+    {
+        var superAdmin = await userManager.FindByEmailAsync(emailAdmin);
+        if (superAdmin is null)
+        {
+            superAdmin = new ApplicationUser
+            {
+                UserName = emailAdmin,
+                Email = emailAdmin,
+                NomComplet = "Administrateur",
+                Quartier = "Non précisé"
+            };
+            await userManager.CreateAsync(superAdmin, motDePasseAdmin);
+        }
+        if (!await userManager.IsInRoleAsync(superAdmin, "Admin"))
+        {
+            await userManager.AddToRoleAsync(superAdmin, "Admin");
+        }
+    }
 }
 
 if (!app.Environment.IsDevelopment())
@@ -66,6 +92,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();

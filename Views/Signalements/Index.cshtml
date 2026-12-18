@@ -32,35 +32,40 @@
     }
     else
     {
-        <div class="signalements-grid">
+        <div class="cartes-grille">
             @foreach (var signalement in Model)
             {
-                <article class="signalement-card">
+                <article class="carte">
                     @if (!string.IsNullOrWhiteSpace(signalement.Photo))
                     {
-                        <img class="signalement-photo" src="@signalement.Photo" alt="Photo du signalement @signalement.Type" />
+                        <img class="carte-photo" src="@signalement.Photo" alt="Photo du signalement @signalement.Type" />
                     }
-                    <h2>@signalement.Type</h2>
+                    <div class="carte-tete">
+                        <div>
+                            <strong>@signalement.Type</strong>
+                            <p>@signalement.Quartier · @signalement.Lieu · @signalement.DateCreation.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                        <span class="badge @(signalement.Statut == "Réparé" ? "badge-free" : signalement.Statut == "Reçu" ? "badge-active" : "badge-planned")">@signalement.Statut</span>
+                    </div>
+                    <p class="carte-texte">@signalement.Description</p>
                     @if (User.IsInRole("JIRAMA"))
                     {
-                        <p><strong>Client :</strong> @signalement.Utilisateur?.NomComplet — @signalement.Utilisateur?.Email — @signalement.Utilisateur?.PhoneNumber</p>
+                        <p class="carte-meta"><span>@signalement.Utilisateur?.NomComplet</span><span>@signalement.Utilisateur?.PhoneNumber</span></p>
                     }
-                    <p><strong>Quartier :</strong> @signalement.Quartier</p>
-                    <p><strong>Lieu :</strong> @signalement.Lieu</p>
-                    <p>@signalement.Description</p>
-                    <p><strong>Statut :</strong> @signalement.Statut</p>
-                    <p><strong>Date :</strong> @signalement.DateCreation.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
                     @if (!string.IsNullOrWhiteSpace(signalement.Reponse))
                     {
-                        <p><strong>Réponse JIRAMA :</strong> @signalement.Reponse</p>
+                        <div class="carte-reponse">
+                            <strong>Réponse JIRAMA</strong>
+                            <p>@signalement.Reponse</p>
+                            @if (signalement.DateReparationPrevue is not null)
+                            {
+                                <p><strong>Réparation prévue : @signalement.DateReparationPrevue.Value.ToString("dd/MM/yyyy")</strong></p>
+                            }
+                        </div>
                     }
                     else
                     {
-                        <p><strong>Réponse JIRAMA :</strong> en attente</p>
-                    }
-                    @if (signalement.DateReparationPrevue is not null)
-                    {
-                        <p><strong>Réparation prévue :</strong> @signalement.DateReparationPrevue.Value.ToString("dd/MM/yyyy")</p>
+                        <div class="carte-reponse carte-attente"><strong>Réponse JIRAMA</strong><p>En attente</p></div>
                     }
                     @if (User.IsInRole("JIRAMA"))
                     {

@@ -162,6 +162,15 @@ namespace e_JIRAMA.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("AvertissementDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("AvertissementLimite")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AvertissementMotif")
+                        .HasColumnType("text");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text");
@@ -248,6 +257,12 @@ namespace e_JIRAMA.Migrations
                     b.Property<string>("Etat")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<TimeOnly?>("HeureDebut")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<TimeOnly?>("HeureFin")
+                        .HasColumnType("time without time zone");
 
                     b.Property<string>("Motif")
                         .IsRequired()
@@ -617,6 +632,12 @@ namespace e_JIRAMA.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("SupprimeeClient")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("SupprimeeJirama")
+                        .HasColumnType("boolean");
+
                     b.Property<decimal>("Taxes")
                         .HasColumnType("numeric");
 
@@ -632,6 +653,47 @@ namespace e_JIRAMA.Migrations
                     b.HasIndex("UtilisateurId");
 
                     b.ToTable("Factures");
+                });
+
+            modelBuilder.Entity("e_JIRAMA.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DateCreation")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Lien")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Lue")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Titre")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UtilisateurId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UtilisateurId");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("e_JIRAMA.Models.Plainte", b =>
@@ -1002,6 +1064,17 @@ namespace e_JIRAMA.Migrations
                 });
 
             modelBuilder.Entity("e_JIRAMA.Models.Facture", b =>
+                {
+                    b.HasOne("e_JIRAMA.Models.ApplicationUser", "Utilisateur")
+                        .WithMany()
+                        .HasForeignKey("UtilisateurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Utilisateur");
+                });
+
+            modelBuilder.Entity("e_JIRAMA.Models.Notification", b =>
                 {
                     b.HasOne("e_JIRAMA.Models.ApplicationUser", "Utilisateur")
                         .WithMany()

@@ -17,6 +17,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Plainte> Plaintes => Set<Plainte>();
     public DbSet<Signalement> Signalements => Set<Signalement>();
     public DbSet<Facture> Factures => Set<Facture>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

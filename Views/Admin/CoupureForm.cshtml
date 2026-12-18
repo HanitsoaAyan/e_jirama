@@ -1,0 +1,21 @@
+@model e_JIRAMA.Models.Coupure
+@{ ViewData["Title"] = Model.Id == 0 ? "Nouvelle coupure" : "Modifier la coupure"; }
+
+<section class="section">
+    <p class="eyebrow">Espace Admin</p>
+    <h1>@(Model.Id == 0 ? "Nouvelle coupure" : "Modifier la coupure")</h1>
+    <partial name="_AdminNav" />
+    <form class="plainte-form admin-form" method="post" asp-controller="Admin" asp-action="CoupureEnregistrer">
+        <input type="hidden" asp-for="Id" />
+        <div class="form-row"><div><label class="form-label" asp-for="Type">Type</label><select class="form-select" asp-for="Type"><option>Électricité</option><option>Eau</option></select></div><div><label class="form-label" asp-for="Date">Date</label><input class="form-control" asp-for="Date" type="date"  /><span class="text-danger" asp-validation-for="Date"></span></div></div>
+        <div class="form-row"><div><label class="form-label" asp-for="HeureDebut">Heure de début</label><input class="form-control" asp-for="HeureDebut" type="time"  /><span class="text-danger" asp-validation-for="HeureDebut"></span></div><div><label class="form-label" asp-for="HeureFin">Heure de fin</label><input class="form-control" asp-for="HeureFin" type="time"  /><span class="text-danger" asp-validation-for="HeureFin"></span></div></div>
+        <div><label class="form-label" asp-for="Annonce">Annonce</label><input class="form-control" asp-for="Annonce" type="text"  /><span class="text-danger" asp-validation-for="Annonce"></span></div>
+        <div><label class="form-label" asp-for="Motif">Motif</label><input class="form-control" asp-for="Motif" type="text"  /><span class="text-danger" asp-validation-for="Motif"></span></div>
+        <div class="form-row"><div><label class="form-label" asp-for="Quartier">Quartier</label><input class="form-control" asp-for="Quartier" type="text"  /><span class="text-danger" asp-validation-for="Quartier"></span></div><div><label class="form-label" asp-for="Etat">État</label><input class="form-control" asp-for="Etat" type="text"  /><span class="text-danger" asp-validation-for="Etat"></span></div></div>
+        <div><label class="form-label" asp-for="Endroit">Endroits, séparés par un tiret</label><textarea class="form-control" asp-for="Endroit"></textarea><span class="text-danger" asp-validation-for="Endroit"></span></div>
+        <div class="form-actions">
+            <button class="btn-action" type="submit">Enregistrer</button>
+            <a class="btn-action-outline" asp-controller="Admin" asp-action="Coupures">Retour</a>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,54 @@
+@model List<e_JIRAMA.Models.Facture>
+@{
+    ViewData["Title"] = "Factures";
+    var nomsMois = new[] { "", "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre" };
+}
+
+<section class="section">
+    <p class="eyebrow">Espace Admin</p>
+    <h1>Factures</h1>
+    <partial name="_AdminNav" />
+    @if (!Model.Any())
+    {
+        <p class="service-aucun-resultat">Aucune facture pour le moment.</p>
+    }
+    @foreach (var groupe in Model.GroupBy(f => f.UtilisateurId))
+    {
+        <div class="client-entete">
+            <div>
+                <h2>@groupe.First().Utilisateur?.NomComplet</h2>
+                <p>@groupe.First().Utilisateur?.Quartier · @groupe.First().Utilisateur?.Email</p>
+            </div>
+            <span class="badge">@groupe.Count() facture(s)</span>
+        </div>
+        <div class="admin-table-bloc">
+            <table class="admin-table">
+                <thead><tr><th>Mois</th><th>Numéro</th><th>Consommation</th><th>Total</th><th>Statut</th><th>Visible</th><th>Actions</th></tr></thead>
+                <tbody>
+                @foreach (var f in groupe)
+                {
+                    <tr>
+                        <td><strong>@nomsMois[f.Mois] @f.Annee</strong></td>
+                        <td>@f.Numero</td>
+                        <td>@f.ElectriciteConsommation.ToString("0") kWh · @f.EauConsommation.ToString("0") m³</td>
+                        <td><strong>@f.Total.ToString("0") Ar</strong></td>
+                        <td><span class="badge @(f.Statut == "Payée" ? "badge-active" : "badge-planned")">@f.Statut</span></td>
+                        <td>
+                            @if (!f.SupprimeeJirama && !f.SupprimeeClient) { <span>Partout</span> }
+                            @if (f.SupprimeeJirama) { <span class="badge badge-free">Cachée chez JIRAMA</span> }
+                            @if (f.SupprimeeClient) { <span class="badge badge-free">Cachée chez le client</span> }
+                        </td>
+                        <td><div class="admin-actions">
+                            @if (f.SupprimeeJirama || f.SupprimeeClient)
+                            {
+                                <form method="post" asp-controller="Admin" asp-action="FactureRestaurer" asp-route-id="@f.Id"><button class="btn-action-outline" type="submit">Restaurer</button></form>
+                            }
+                            <form method="post" asp-controller="Admin" asp-action="FactureSupprimer" asp-route-id="@f.Id" onsubmit="return confirm('Supprimer définitivement cette facture de la base ? Elle disparaîtra chez JIRAMA et chez le client, sans retour.');"><button class="btn-danger" type="submit">Supprimer</button></form>
+                        </div></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

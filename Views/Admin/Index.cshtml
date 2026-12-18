@@ -1,0 +1,60 @@
+@model e_JIRAMA.Models.AdminDashboardViewModel
+@{ ViewData["Title"] = "Administration"; }
+
+<section class="section">
+    <p class="eyebrow">Espace Admin</p>
+    <h1>Administration</h1>
+    <p>Tout ce que tu changes ici va dans la même base PostgreSQL : la page Service, le côté JIRAMA et le côté client voient le changement tout de suite.</p>
+    <partial name="_AdminNav" />
+    <div class="dashboard-grid admin-grid">
+        <article class="dashboard-card">
+            <h2>Coupures</h2>
+            <p class="dashboard-nombre">@Model.Coupures</p>
+            <p>coupures annoncées</p>
+            
+            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Admin" asp-action="Coupures">Gérer</a></p>
+        </article>
+        <article class="dashboard-card">
+            <h2>Réparations</h2>
+            <p class="dashboard-nombre">@Model.Services</p>
+            <p>interventions programmées</p>
+            
+            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Admin" asp-action="Services">Gérer</a></p>
+        </article>
+        <article class="dashboard-card">
+            <h2>Équipes</h2>
+            <p class="dashboard-nombre">@Model.Equipes</p>
+            <p>équipes au total</p>
+            <p>@Model.EquipesDisponibles disponibles</p>
+            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Admin" asp-action="Equipes">Gérer</a></p>
+        </article>
+        <article class="dashboard-card">
+            <h2>Plaintes</h2>
+            <p class="dashboard-nombre">@Model.Plaintes</p>
+            <p>plaintes au total</p>
+            <p>@Model.PlaintesRecues en attente</p>
+            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Admin" asp-action="Plaintes">Gérer</a></p>
+        </article>
+        <article class="dashboard-card">
+            <h2>Signalements</h2>
+            <p class="dashboard-nombre">@Model.Signalements</p>
+            <p>signalements au total</p>
+            <p>@Model.SignalementsRecus en attente</p>
+            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Admin" asp-action="Signalements">Gérer</a></p>
+        </article>
+        <article class="dashboard-card">
+            <h2>Factures</h2>
+            <p class="dashboard-nombre">@Model.Factures</p>
+            <p>factures au total</p>
+            <p>@Model.FacturesAPayer à payer</p>
+            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Admin" asp-action="Factures">Gérer</a></p>
+        </article>
+        <article class="dashboard-card">
+            <h2>Utilisateurs</h2>
+            <p class="dashboard-nombre">@Model.Utilisateurs</p>
+            <p>comptes au total</p>
+            <p>@Model.Clients clients</p>
+            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Admin" asp-action="Utilisateurs">Gérer</a></p>
+        </article>
+    </div>
+</section>

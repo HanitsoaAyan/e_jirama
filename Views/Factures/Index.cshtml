@@ -4,58 +4,101 @@
     var nomsMois = new[] { "", "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre" };
     var ordre = Model.OrderBy(f => f.Annee).ThenBy(f => f.Mois).ToList();
     var maxTotal = ordre.Any() ? ordre.Max(f => f.Total) : 1;
+    var groupes = Model.GroupBy(f => f.UtilisateurId).OrderBy(g => g.First().Utilisateur?.NomComplet).ToList();
 }
 
 <section class="section">
-    <p class="eyebrow">Espace client</p>
-    <h1>Mes factures</h1>
+    <p class="eyebrow">@(User.IsInRole("JIRAMA") ? "Espace JIRAMA" : "Espace client")</p>
+    <h1>@(User.IsInRole("JIRAMA") ? "Factures des clients" : "Mes factures")</h1>
     <p>@ViewData["NomClient"] — @ViewData["QuartierClient"]</p>
     @if (User.IsInRole("JIRAMA"))
     {
-        <p><a class="btn-action" asp-controller="Factures" asp-action="Create">Envoyer une facture à un client</a></p>
+        <div class="dashboard-liens">
+            <a class="btn-action" asp-controller="Factures" asp-action="Create">Envoyer une facture à un client</a>
+            @if (Model.Any(f => f.Statut == "Payée"))
+            {
+                <form method="post" asp-controller="Factures" asp-action="SupprimerPayees" onsubmit="return confirm('Supprimer toutes les factures payées de la vue JIRAMA ? Elles resteront chez les clients.');">
+                    <button class="btn-danger" type="submit">Supprimer les factures payées (@Model.Count(f => f.Statut == "Payée"))</button>
+                </form>
+            }
+        </div>
+    }
+    else if (ordre.Any())
+    {
+        <div class="factures-comparaison">
+            <h2>Comparaison des derniers mois</h2>
+            @for (var i = 0; i < ordre.Count; i++)
+            {
+                var facture = ordre[i];
+                var largeur = (double)(facture.Total / maxTotal * 100);
+                <div class="facture-barre-ligne">
+                    <span>@nomsMois[facture.Mois] @facture.Annee</span>
+                    <div class="facture-barre-fond"><div class="facture-barre" style="width:@largeur.ToString("0", System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+                    <strong>@facture.Total.ToString("0") Ar</strong>
+                    @if (i > 0)
+                    {
+                        var difference = facture.Total - ordre[i - 1].Total;
+                        <span class="@(difference > 0 ? "difference-hausse" : "difference-baisse")">
+                            @(difference > 0 ? "+" : "")@difference.ToString("0") Ar par rapport au mois précédent
+                        </span>
+                    }
+                </div>
+            }
+        </div>
     }
 
-    <div class="factures-comparaison">
-        <h2>Comparaison des derniers mois</h2>
-        @for (var i = 0; i < ordre.Count; i++)
+    @foreach (var groupe in groupes)
+    {
+        @if (User.IsInRole("JIRAMA"))
         {
-            var facture = ordre[i];
-            var largeur = (double)(facture.Total / maxTotal * 100);
-            <div class="facture-barre-ligne">
-                <span>@nomsMois[facture.Mois] @facture.Annee</span>
-                <div class="facture-barre-fond"><div class="facture-barre" style="width:@largeur.ToString("0", System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
-                <strong>@facture.Total.ToString("0") Ar</strong>
-                @if (i > 0)
-                {
-                    var difference = facture.Total - ordre[i - 1].Total;
-                    <span class="@(difference > 0 ? "difference-hausse" : "difference-baisse")">
-                        @(difference > 0 ? "+" : "")@difference.ToString("0") Ar par rapport au mois précédent
-                    </span>
-                }
+            <div class="client-entete">
+                <div>
+                    <h2>@groupe.First().Utilisateur?.NomComplet</h2>
+                    <p>@groupe.First().Utilisateur?.Quartier · @groupe.First().Utilisateur?.Email · @groupe.First().Utilisateur?.PhoneNumber</p>
+                </div>
+                <span class="badge @(groupe.Any(f => f.Statut != "Payée") ? "badge-active" : "badge-free")">
+                    @(groupe.Any(f => f.Statut != "Payée") ? $"{groupe.Where(f => f.Statut != "Payée").Sum(f => f.NetAPayer):0} Ar à payer" : "Tout est payé")
+                </span>
             </div>
         }
-    </div>
-
-    <div class="signalements-grid">
-        @foreach (var facture in Model)
-        {
-            <article class="signalement-card">
-                <h2>@nomsMois[facture.Mois] @facture.Annee</h2>
-                <p><strong>Numéro :</strong> @facture.Numero</p>
-                @if (User.IsInRole("JIRAMA"))
-                {
-                    <p><strong>Client :</strong> @facture.Utilisateur?.NomComplet — @facture.Utilisateur?.Email</p>
-                }
-                <p><strong>Électricité :</strong> @facture.ElectriciteAncienIndex.ToString("0") → @facture.ElectriciteNouvelIndex.ToString("0"), soit @facture.ElectriciteConsommation.ToString("0") kWh — @facture.ElectriciteMontant.ToString("0") Ar</p>
-                <p><strong>Eau :</strong> @facture.EauAncienIndex.ToString("0") → @facture.EauNouvelIndex.ToString("0"), soit @facture.EauConsommation.ToString("0") m3 — @facture.EauMontant.ToString("0") Ar</p>
-                <p><strong>Total :</strong> @facture.Total.ToString("0") Ar</p>
-                <p><strong>Net à payer :</strong> @facture.NetAPayer.ToString("0") Ar</p>
-                <p><strong>Statut :</strong> @facture.Statut</p>
-                <p class="plainte-card-actions">
-                    <a class="btn-action-outline" asp-controller="Factures" asp-action="Details" asp-route-id="@facture.Id">Voir la facture</a>
-                    <a class="btn-action-outline" asp-controller="Factures" asp-action="Pdf" asp-route-id="@facture.Id">PDF</a>
-                </p>
-            </article>
-        }
-    </div>
+        <div class="cartes-grille cartes-3">
+            @foreach (var facture in groupe)
+            {
+                <article class="carte">
+                    <div class="carte-tete">
+                        <div>
+                            <strong>@nomsMois[facture.Mois] @facture.Annee</strong>
+                            <p>@facture.Numero</p>
+                        </div>
+                        <span class="badge @(facture.Statut == "Payée" ? "badge-free" : "badge-active")">@facture.Statut</span>
+                    </div>
+                    <p class="carte-meta">
+                        <span>Électricité : @facture.ElectriciteConsommation.ToString("0") kWh</span>
+                        <span>Eau : @facture.EauConsommation.ToString("0") m³</span>
+                    </p>
+                    <p class="facture-total">@facture.Total.ToString("0") Ar</p>
+                    @if (facture.Statut != "Payée")
+                    {
+                        <p class="carte-meta"><span>Limite : @facture.DateLimitePaiement.ToString("dd/MM/yyyy")</span></p>
+                    }
+                    <div class="plainte-card-actions">
+                        <a class="btn-action-outline" asp-controller="Factures" asp-action="Details" asp-route-id="@facture.Id">Voir la facture</a>
+                        <a class="btn-action-outline" asp-controller="Factures" asp-action="Pdf" asp-route-id="@facture.Id">PDF</a>
+                        @if (User.IsInRole("JIRAMA"))
+                        {
+                            <form method="post" asp-controller="Factures" asp-action="Supprimer" asp-route-id="@facture.Id" onsubmit="return confirm('@(facture.Statut == "Payée" ? "Supprimer cette facture payée de la vue JIRAMA ? Elle restera chez le client." : "Cette facture n est pas payée : la supprimer la retirera aussi chez le client. Continuer ?")');">
+                                <button class="btn-danger" type="submit">Supprimer</button>
+                            </form>
+                        }
+                        else if (facture.Statut == "Payée")
+                        {
+                            <form method="post" asp-controller="Factures" asp-action="SupprimerClient" asp-route-id="@facture.Id" onsubmit="return confirm('Supprimer cette facture payée de vos factures ?');">
+                                <button class="btn-danger" type="submit">Supprimer</button>
+                            </form>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
 </section>

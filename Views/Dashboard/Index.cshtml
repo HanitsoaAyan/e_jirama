@@ -1,50 +1,112 @@
 @model e_JIRAMA.Models.DashboardViewModel
 @{
     ViewData["Title"] = "Tableau de bord JIRAMA";
+    int Pct(decimal valeur, decimal maximum) => maximum <= 0 ? 0 : (int)Math.Round(valeur * 100 / maximum);
+    var maxMois = Model.FacturesParMois.Any() ? Model.FacturesParMois.Max(m => m.Montant) : 0;
+    var maxCoupures = Math.Max(Model.CoupuresElectricite, Model.CoupuresEau);
+    var maxStatuts = new[] { Model.PlaintesRecues, Model.PlaintesEnCours, Model.PlaintesResolues, Model.SignalementsRecus, Model.SignalementsEnCours, Model.SignalementsRepares }.Max();
+    var maxMontants = Math.Max(Model.MontantAPayer, Model.MontantPaye);
+    var equipesTotal = Model.EquipesEnService + Model.EquipesDisponibles;
+    var equipesPct = Pct(Model.EquipesEnService, equipesTotal);
+    double X(int i, int n) => n <= 1 ? 280 : 60 + i * 440.0 / (n - 1);
+    double Y(decimal valeur, decimal maximum) => maximum <= 0 ? 220 : 220 - (double)(valeur / maximum) * 180;
+    string Points(List<decimal> valeurs)
+    {
+        var maximum = valeurs.Any() ? valeurs.Max() : 0;
+        return string.Join(" ", valeurs.Select((valeur, i) => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.#},{1:0.#}", X(i, valeurs.Count), Y(valeur, maximum))));
+    }
+    var consoElectricite = Model.FacturesParMois.Select(m => m.Electricite).ToList();
+    var consoEau = Model.FacturesParMois.Select(m => m.Eau).ToList();
+    var maxElectricite = consoElectricite.Any() ? consoElectricite.Max() : 0;
+    var maxEau = consoEau.Any() ? consoEau.Max() : 0;
+    string Etiquette(double x, double y, string ancre, string classe, string contenu) =>
+        string.Format(System.Globalization.CultureInfo.InvariantCulture, "<text x=\"{0:0.#}\" y=\"{1:0.#}\" text-anchor=\"{2}\" class=\"{3}\">{4}</text>", x, y, ancre, classe, contenu);
 }
 
 <section class="section">
     <p class="eyebrow">Espace JIRAMA</p>
     <h1>Tableau de bord</h1>
 
-    <div class="dashboard-grid">
+    <p class="plainte-card-actions dashboard-liens">
+        <a class="btn-action" asp-controller="Plaintes" asp-action="Index">Plaintes (@Model.PlaintesTotal)</a>
+        <a class="btn-action" asp-controller="Signalements" asp-action="Index">Signalements (@Model.SignalementsTotal)</a>
+        <a class="btn-action" asp-controller="Factures" asp-action="Index">Factures (@Model.FacturesTotal)</a>
+        <a class="btn-action-outline" asp-controller="Factures" asp-action="Create">Envoyer une facture</a>
+        <a class="btn-action-outline" asp-controller="Service" asp-action="Index">Services</a>
+    </p>
+
+    <div class="dashboard-graphiques">
         <article class="dashboard-card">
-            <h2>Plaintes</h2>
-            <p class="dashboard-nombre">@Model.PlaintesTotal</p>
-            <p>Reçues : @Model.PlaintesRecues</p>
-            <p>En cours : @Model.PlaintesEnCours</p>
-            <p>Résolues : @Model.PlaintesResolues</p>
-            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Plaintes" asp-action="Index">Voir les plaintes</a></p>
+            <h2>Consommation électricité (kWh)</h2>
+            <svg class="courbe" viewBox="0 0 560 280" role="img">
+                @foreach (var niveau in new[] { 0m, 0.25m, 0.5m, 0.75m, 1m })
+                {
+                    <line x1="60" y1="@(220 - niveau * 180)" x2="500" y2="@(220 - niveau * 180)" class="courbe-grille" />
+                    @Html.Raw(Etiquette((double)(52), (double)(224 - niveau * 180), "end", "courbe-axe", (maxElectricite * niveau).ToString("0")))
+                }
+                <line x1="60" y1="40" x2="60" y2="220" class="courbe-axe-ligne" />
+                <line x1="60" y1="220" x2="500" y2="220" class="courbe-axe-ligne" />
+                <polyline points="@Points(consoElectricite)" fill="none" stroke="#f5b301" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+                @for (var i = 0; i < Model.FacturesParMois.Count; i++)
+                {
+                    <circle cx="@X(i, Model.FacturesParMois.Count)" cy="@Y(consoElectricite[i], maxElectricite)" r="5" fill="white" stroke="#f5b301" stroke-width="3" />
+                    @Html.Raw(Etiquette((double)(X(i, Model.FacturesParMois.Count)), (double)(Y(consoElectricite[i], maxElectricite) - 12), "middle", "courbe-valeur", consoElectricite[i].ToString("0")))
+                    @Html.Raw(Etiquette((double)(X(i, Model.FacturesParMois.Count)), (double)(248), "middle", "courbe-axe", Model.FacturesParMois[i].Libelle))
+                }
+            </svg>
+            <p class="carte-meta">Consommation totale des clients, en kWh, par mois</p>
         </article>
 
         <article class="dashboard-card">
-            <h2>Signalements</h2>
-            <p class="dashboard-nombre">@Model.SignalementsTotal</p>
-            <p>Reçus : @Model.SignalementsRecus</p>
-            <p>En cours : @Model.SignalementsEnCours</p>
-            <p>Réparés : @Model.SignalementsRepares</p>
-            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Signalements" asp-action="Index">Voir les signalements</a></p>
+            <h2>Consommation eau (m³)</h2>
+            <svg class="courbe" viewBox="0 0 560 280" role="img">
+                @foreach (var niveau in new[] { 0m, 0.25m, 0.5m, 0.75m, 1m })
+                {
+                    <line x1="60" y1="@(220 - niveau * 180)" x2="500" y2="@(220 - niveau * 180)" class="courbe-grille" />
+                    @Html.Raw(Etiquette((double)(52), (double)(224 - niveau * 180), "end", "courbe-axe", (maxEau * niveau).ToString("0")))
+                }
+                <line x1="60" y1="40" x2="60" y2="220" class="courbe-axe-ligne" />
+                <line x1="60" y1="220" x2="500" y2="220" class="courbe-axe-ligne" />
+                <polyline points="@Points(consoEau)" fill="none" stroke="#0284c7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+                @for (var i = 0; i < Model.FacturesParMois.Count; i++)
+                {
+                    <circle cx="@X(i, Model.FacturesParMois.Count)" cy="@Y(consoEau[i], maxEau)" r="5" fill="white" stroke="#0284c7" stroke-width="3" />
+                    @Html.Raw(Etiquette((double)(X(i, Model.FacturesParMois.Count)), (double)(Y(consoEau[i], maxEau) - 12), "middle", "courbe-valeur", consoEau[i].ToString("0")))
+                    @Html.Raw(Etiquette((double)(X(i, Model.FacturesParMois.Count)), (double)(248), "middle", "courbe-axe", Model.FacturesParMois[i].Libelle))
+                }
+            </svg>
+            <p class="carte-meta">Consommation totale des clients, en m³, par mois</p>
         </article>
 
         <article class="dashboard-card">
-            <h2>Factures</h2>
-            <p class="dashboard-nombre">@Model.FacturesTotal</p>
-            <p>À payer : @Model.FacturesAPayer, soit @Model.MontantAPayer.ToString("0") Ar</p>
-            <p>Payées : @Model.FacturesPayees, soit @Model.MontantPaye.ToString("0") Ar</p>
-            <p class="plainte-card-actions">
-                <a class="btn-action" asp-controller="Factures" asp-action="Index">Voir les factures</a>
-                <a class="btn-action-outline" asp-controller="Factures" asp-action="Create">Envoyer une facture</a>
-            </p>
+            <h2>Coupures par type</h2>
+            <div class="barre-ligne"><span class="barre-libelle">Électricité</span><div class="barre-fond"><div class="barre barre-jaune" style="width:@Pct(Model.CoupuresElectricite, maxCoupures)%"></div></div><strong>@Model.CoupuresElectricite</strong></div>
+            <div class="barre-ligne"><span class="barre-libelle">Eau</span><div class="barre-fond"><div class="barre barre-bleue" style="width:@Pct(Model.CoupuresEau, maxCoupures)%"></div></div><strong>@Model.CoupuresEau</strong></div>
+            <div class="barre-ligne"><span class="barre-libelle">Réparations</span><div class="barre-fond"><div class="barre barre-verte" style="width:@Pct(Model.ServicesTotal, Math.Max(maxCoupures, Model.ServicesTotal))%"></div></div><strong>@Model.ServicesTotal</strong></div>
         </article>
 
         <article class="dashboard-card">
-            <h2>Services et équipes</h2>
-            <p class="dashboard-nombre">@Model.CoupuresTotal</p>
-            <p>Coupures annoncées</p>
-            <p>Interventions programmées : @Model.ServicesTotal</p>
-            <p>Équipes en service : @Model.EquipesEnService</p>
-            <p>Équipes disponibles : @Model.EquipesDisponibles</p>
-            <p class="plainte-card-actions"><a class="btn-action" asp-controller="Service" asp-action="Index">Voir les services</a></p>
+            <h2>Plaintes et signalements</h2>
+            <div class="barre-ligne"><span class="barre-libelle">Plaintes reçues</span><div class="barre-fond"><div class="barre barre-rouge" style="width:@Pct(Model.PlaintesRecues, maxStatuts)%"></div></div><strong>@Model.PlaintesRecues</strong></div>
+            <div class="barre-ligne"><span class="barre-libelle">Plaintes en cours</span><div class="barre-fond"><div class="barre barre-jaune" style="width:@Pct(Model.PlaintesEnCours, maxStatuts)%"></div></div><strong>@Model.PlaintesEnCours</strong></div>
+            <div class="barre-ligne"><span class="barre-libelle">Plaintes résolues</span><div class="barre-fond"><div class="barre barre-verte" style="width:@Pct(Model.PlaintesResolues, maxStatuts)%"></div></div><strong>@Model.PlaintesResolues</strong></div>
+            <div class="barre-ligne"><span class="barre-libelle">Signalements reçus</span><div class="barre-fond"><div class="barre barre-rouge" style="width:@Pct(Model.SignalementsRecus, maxStatuts)%"></div></div><strong>@Model.SignalementsRecus</strong></div>
+            <div class="barre-ligne"><span class="barre-libelle">Signalements en cours</span><div class="barre-fond"><div class="barre barre-jaune" style="width:@Pct(Model.SignalementsEnCours, maxStatuts)%"></div></div><strong>@Model.SignalementsEnCours</strong></div>
+            <div class="barre-ligne"><span class="barre-libelle">Signalements réparés</span><div class="barre-fond"><div class="barre barre-verte" style="width:@Pct(Model.SignalementsRepares, maxStatuts)%"></div></div><strong>@Model.SignalementsRepares</strong></div>
+        </article>
+
+        <article class="dashboard-card">
+            <h2>Paiements</h2>
+            <div class="barre-ligne"><span class="barre-libelle">Payé</span><div class="barre-fond"><div class="barre barre-verte" style="width:@Pct(Model.MontantPaye, maxMontants)%"></div></div><strong>@Model.MontantPaye.ToString("0") Ar</strong></div>
+            <div class="barre-ligne"><span class="barre-libelle">À payer</span><div class="barre-fond"><div class="barre barre-rouge" style="width:@Pct(Model.MontantAPayer, maxMontants)%"></div></div><strong>@Model.MontantAPayer.ToString("0") Ar</strong></div>
+            <h2 class="graphique-sous-titre">Équipes</h2>
+            <div class="anneau-bloc">
+                <div class="anneau" style="background: conic-gradient(#f5b301 0 @equipesPct%, #16a34a @equipesPct% 100%)"><span>@equipesPct%</span></div>
+                <div>
+                    <p><span class="team-dot team-dot-occupee"></span> En service : @Model.EquipesEnService</p>
+                    <p><span class="team-dot team-dot-libre"></span> Disponibles : @Model.EquipesDisponibles</p>
+                </div>
+            </div>
         </article>
     </div>
 
@@ -53,7 +115,13 @@
             <h2>Dernières plaintes</h2>
             @foreach (var plainte in Model.DernieresPlaintes)
             {
-                <p><strong>@plainte.Ticket</strong> — @plainte.Type — @plainte.Statut</p>
+                <div class="dash-ligne">
+                    <div>
+                        <strong>@plainte.Ticket</strong>
+                        <p>@plainte.Type</p>
+                    </div>
+                    <span class="badge @(plainte.Statut == "Résolu" ? "badge-free" : plainte.Statut == "En cours" ? "badge-planned" : "badge-active")">@plainte.Statut</span>
+                </div>
             }
         </article>
 
@@ -61,7 +129,13 @@
             <h2>Derniers signalements</h2>
             @foreach (var signalement in Model.DerniersSignalements)
             {
-                <p><strong>@signalement.Type</strong> — @signalement.Quartier — @signalement.Statut</p>
+                <div class="dash-ligne">
+                    <div>
+                        <strong>@signalement.Type</strong>
+                        <p>@signalement.Quartier</p>
+                    </div>
+                    <span class="badge @(signalement.Statut == "Réparé" ? "badge-free" : "badge-planned")">@signalement.Statut</span>
+                </div>
             }
         </article>
 
@@ -69,7 +143,13 @@
             <h2>Dernières factures</h2>
             @foreach (var facture in Model.DernieresFactures)
             {
-                <p><strong>@facture.Numero</strong> — @facture.Utilisateur?.NomComplet — @facture.Total.ToString("0") Ar — @facture.Statut</p>
+                <div class="dash-ligne">
+                    <div>
+                        <strong>@facture.Total.ToString("0") Ar</strong>
+                        <p>@facture.Numero · @facture.Utilisateur?.NomComplet</p>
+                    </div>
+                    <span class="badge @(facture.Statut == "Payée" ? "badge-free" : "badge-active")">@facture.Statut</span>
+                </div>
             }
         </article>
     </div>

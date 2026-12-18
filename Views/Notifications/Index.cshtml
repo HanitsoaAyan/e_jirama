@@ -1,0 +1,42 @@
+@model List<e_JIRAMA.Models.Notification>
+@{
+    ViewData["Title"] = "Mes notifications";
+}
+
+<section class="section">
+    <p class="eyebrow">Espace client</p>
+    <h1>Mes notifications</h1>
+
+    @if (!Model.Any())
+    {
+        <p>Vous n'avez encore aucune notification. Les nouvelles factures, les avis de coupure et les réponses de la JIRAMA arriveront ici.</p>
+    }
+    else
+    {
+        @if (Model.Any(x => !x.Lue))
+        {
+            <form method="post" asp-controller="Notifications" asp-action="ToutMarquerLu">
+                <button class="btn-action" type="submit">Tout marquer comme lu (@Model.Count(x => !x.Lue))</button>
+            </form>
+        }
+
+        <div class="notifications-liste">
+            @foreach (var notification in Model)
+            {
+                <article class="carte @(notification.Lue ? "notification-lue" : "notification-non-lue")">
+                    <div class="carte-tete">
+                        <div>
+                            <strong>@notification.Titre</strong>
+                            <p>@notification.DateCreation.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                        <span class="badge @(notification.Type == "Coupure" ? "badge-active" : notification.Type == "Facture" ? "badge-planned" : "badge-free")">@notification.Type</span>
+                    </div>
+                    <p class="carte-texte">@notification.Message</p>
+                    <form method="post" asp-controller="Notifications" asp-action="MarquerLue" asp-route-id="@notification.Id">
+                        <button class="@(notification.Lue ? "btn-action-outline" : "btn-action")" type="submit">Ouvrir</button>
+                    </form>
+                </article>
+            }
+        </div>
+    }
+</section>

@@ -4,7 +4,7 @@
 }
 
 <section class="section">
-    <p class="eyebrow">Espace client</p>
+    <p class="eyebrow">@(User.IsInRole("JIRAMA") ? "Espace JIRAMA" : "Espace client")</p>
     <h1>@(User.IsInRole("JIRAMA") ? "Plaintes des clients" : "Mes plaintes")</h1>
     @if (!User.IsInRole("JIRAMA"))
     {
@@ -28,25 +28,36 @@
     }
     else
     {
+        <div class="cartes-grille">
         @foreach (var plainte in Model)
         {
-            <article class="plainte-form">
-                <h2>@plainte.Ticket — @plainte.Type</h2>
-                <p>@plainte.Description</p>
-                <p><strong>Statut :</strong> @plainte.Statut</p>
-                <p><strong>Date :</strong> @plainte.DateCreation.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
-                <p>@(plainte.Anonyme ? "Plainte anonyme" : $"Email : {plainte.Email} — Téléphone : {plainte.Telephone ?? "Non précisé"}")</p>
-                @if (User.IsInRole("JIRAMA") && !plainte.Anonyme)
-                {
-                    <p><strong>Client :</strong> @plainte.Utilisateur?.NomComplet</p>
-                }
+            <article class="carte">
+                <div class="carte-tete">
+                    <div>
+                        <strong>@plainte.Ticket</strong>
+                        <p>@plainte.Type · @plainte.DateCreation.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+                    </div>
+                    <span class="badge @(plainte.Statut == "Résolu" ? "badge-free" : plainte.Statut == "En cours" ? "badge-planned" : "badge-active")">@plainte.Statut</span>
+                </div>
+                <p class="carte-texte">@plainte.Description</p>
+                <p class="carte-meta">
+                    @if (plainte.Anonyme)
+                    {
+                        <span>Plainte anonyme</span>
+                    }
+                    else
+                    {
+                        <span>@(User.IsInRole("JIRAMA") ? plainte.Utilisateur?.NomComplet : plainte.Email)</span>
+                        <span>@plainte.Telephone</span>
+                    }
+                </p>
                 @if (!string.IsNullOrWhiteSpace(plainte.Reponse))
                 {
-                    <p><strong>Réponse JIRAMA :</strong> @plainte.Reponse</p>
+                    <div class="carte-reponse"><strong>Réponse JIRAMA</strong><p>@plainte.Reponse</p></div>
                 }
                 else
                 {
-                    <p><strong>Réponse JIRAMA :</strong> en attente</p>
+                    <div class="carte-reponse carte-attente"><strong>Réponse JIRAMA</strong><p>En attente</p></div>
                 }
                 <p class="plainte-card-actions">
                     <a class="btn-action-outline" asp-controller="Plaintes" asp-action="Pdf" asp-route-ticket="@plainte.Ticket">Télécharger le PDF</a>
@@ -57,5 +68,6 @@
                 </p>
             </article>
         }
+        </div>
     }
 </section>

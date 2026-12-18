@@ -22,4 +22,16 @@ public class DashboardViewModel
     public List<Plainte> DernieresPlaintes { get; set; } = new();
     public List<Signalement> DerniersSignalements { get; set; } = new();
     public List<Facture> DernieresFactures { get; set; } = new();
+    public int CoupuresElectricite { get; set; }
+    public int CoupuresEau { get; set; }
+    public List<StatistiqueMois> FacturesParMois { get; set; } = new();
+}
+
+public class StatistiqueMois
+{
+    public string Libelle { get; set; } = string.Empty;
+    public decimal Montant { get; set; }
+    public int Nombre { get; set; }
+    public decimal Electricite { get; set; }
+    public decimal Eau { get; set; }
 }

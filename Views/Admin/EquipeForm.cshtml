@@ -1,0 +1,18 @@
+@model e_JIRAMA.Models.Equipe
+@{ ViewData["Title"] = Model.Id == 0 ? "Nouvelle équipe" : "Modifier l'équipe"; }
+
+<section class="section">
+    <p class="eyebrow">Espace Admin</p>
+    <h1>@(Model.Id == 0 ? "Nouvelle équipe" : "Modifier l'équipe")</h1>
+    <partial name="_AdminNav" />
+    <form class="plainte-form admin-form" method="post" asp-controller="Admin" asp-action="EquipeEnregistrer">
+        <input type="hidden" asp-for="Id" />
+        <div><label class="form-label" asp-for="Nom">Nom</label><input class="form-control" asp-for="Nom" type="text"  /><span class="text-danger" asp-validation-for="Nom"></span></div>
+        <div><label class="form-label" asp-for="Lieu">Lieu</label><input class="form-control" asp-for="Lieu" type="text"  /><span class="text-danger" asp-validation-for="Lieu"></span></div>
+        <label class="plainte-anonyme"><input class="form-check-input" asp-for="Disponible" type="checkbox" /> Disponible</label>
+        <div class="form-actions">
+            <button class="btn-action" type="submit">Enregistrer</button>
+            <a class="btn-action-outline" asp-controller="Admin" asp-action="Equipes">Retour</a>
+        </div>
+    </form>
+</section>

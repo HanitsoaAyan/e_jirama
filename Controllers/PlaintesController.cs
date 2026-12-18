@@ -8,6 +8,7 @@ using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using e_JIRAMA.Data;
 using e_JIRAMA.Models;
+using e_JIRAMA.Services;
 
 namespace e_JIRAMA.Controllers;
 
@@ -16,11 +17,13 @@ public class PlaintesController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _users;
+    private readonly ServiceNotifications _notifications;
 
-    public PlaintesController(ApplicationDbContext db, UserManager<ApplicationUser> users)
+    public PlaintesController(ApplicationDbContext db, UserManager<ApplicationUser> users, ServiceNotifications notifications)
     {
         _db = db;
         _users = users;
+        _notifications = notifications;
     }
 
     [Authorize(Roles = "Client")]
@@ -142,6 +145,7 @@ public class PlaintesController : Controller
             plainte.Reponse = reponse.Trim();
         }
         await _db.SaveChangesAsync();
+        await _notifications.PlainteMiseAJour(plainte);
         return RedirectToAction(nameof(Index));
     }
 

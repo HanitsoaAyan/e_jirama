@@ -13,6 +13,33 @@
         </div>
     </div>
 
+    <form class="service-filtre" method="get" asp-controller="Service" asp-action="Index">
+        <div class="service-filtre-boutons">
+            <a class="@(ViewData["TypeFiltre"] is null ? "btn-action" : "btn-action-outline")" asp-controller="Service" asp-action="Index" asp-route-recherche="@ViewData["Recherche"]">Tout</a>
+            <a class="@(ViewData["TypeFiltre"] as string == "electricite" ? "btn-action" : "btn-action-outline")" asp-controller="Service" asp-action="Index" asp-route-type="electricite" asp-route-recherche="@ViewData["Recherche"]">Coupures d'électricité</a>
+            <a class="@(ViewData["TypeFiltre"] as string == "eau" ? "btn-action" : "btn-action-outline")" asp-controller="Service" asp-action="Index" asp-route-type="eau" asp-route-recherche="@ViewData["Recherche"]">Coupures d'eau</a>
+            <a class="@(ViewData["TypeFiltre"] as string == "reparations" ? "btn-action" : "btn-action-outline")" asp-controller="Service" asp-action="Index" asp-route-type="reparations" asp-route-recherche="@ViewData["Recherche"]">Réparations</a>
+            <a class="@(ViewData["TypeFiltre"] as string == "equipes" ? "btn-action" : "btn-action-outline")" asp-controller="Service" asp-action="Index" asp-route-type="equipes" asp-route-recherche="@ViewData["Recherche"]">Équipes</a>
+        </div>
+        <input type="hidden" name="type" value="@ViewData["TypeFiltre"]" />
+        <label class="form-label" for="recherche">Rechercher un endroit ou un quartier</label>
+        <div class="service-recherche">
+            <input class="form-control" id="recherche" name="recherche" value="@ViewData["Recherche"]" placeholder="Exemple : Ivato, Tsiadana, ANDRAHARO" />
+            <button class="btn-action" type="submit">Rechercher</button>
+            @if (!string.IsNullOrWhiteSpace(ViewData["Recherche"] as string))
+            {
+                <a class="btn-action-outline" asp-controller="Service" asp-action="Index">Effacer</a>
+            }
+        </div>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(ViewData["Recherche"] as string) && !Model.Coupures.Any() && !Model.Services.Any() && !Model.Equipes.Any())
+    {
+        <p class="service-aucun-resultat">Aucune coupure, réparation ni équipe trouvée pour « @ViewData["Recherche"] ».</p>
+    }
+
+    @if (Model.Coupures.Any())
+    {
     <div class="section-heading">
         <p class="eyebrow">Avis officiels</p>
         <h2>Coupures annoncées</h2>
@@ -40,6 +67,10 @@
                         <dt>État</dt>
                         <dd>@coupure.Etat</dd>
                     </div>
+                    <div>
+                        <dt>Heure</dt>
+                        <dd>@(coupure.HeureDebut is null ? "Non précisée" : $"{coupure.HeureDebut:HH:mm} - {coupure.HeureFin:HH:mm}")</dd>
+                    </div>
                 </dl>
 
                 <h4>Endroit</h4>
@@ -53,6 +84,10 @@
         }
     </div>
 
+    }
+
+    @if (Model.Services.Any())
+    {
     <div class="section-heading services-heading">
         <p class="eyebrow">Sur le terrain</p>
         <h2>Réparations et interventions des équipes</h2>
@@ -71,36 +106,41 @@
         }
     </div>
 
+    }
+
+    @if (Model.Equipes.Any() && ViewData["TypeFiltre"] as string is null or "equipes")
+    {
     <div class="section-heading services-heading">
         <p class="eyebrow">Équipes</p>
         <h2>Équipes en service et disponibles</h2>
     </div>
 
-    <div class="teams-layout">
-        <div class="teams-box">
-            <h3>Équipes chargées d'un service</h3>
-            <ul class="teams-list">
-                @foreach (var equipe in Model.Equipes.Where(e => !e.Disponible))
-                {
-                    <li>
-                        <span>@equipe.Nom</span>
-                        <span class="badge badge-active">@equipe.Lieu</span>
-                    </li>
-                }
-            </ul>
-        </div>
-
-        <div class="teams-box">
-            <h3>Équipes sans service</h3>
-            <ul class="teams-list">
-                @foreach (var equipe in Model.Equipes.Where(e => e.Disponible))
-                {
-                    <li>
-                        <span>@equipe.Nom</span>
-                        <span class="badge badge-free">Disponible</span>
-                    </li>
-                }
-            </ul>
-        </div>
+    <h3 class="teams-titre">Équipes chargées d'un service</h3>
+    <div class="teams-row">
+        @foreach (var equipe in Model.Equipes.Where(e => !e.Disponible))
+        {
+            <article class="team-card">
+                <span class="team-dot team-dot-occupee"></span>
+                <div>
+                    <strong>@equipe.Nom</strong>
+                    <p>@equipe.Lieu</p>
+                </div>
+            </article>
+        }
     </div>
+
+    <h3 class="teams-titre">Équipes disponibles</h3>
+    <div class="teams-row">
+        @foreach (var equipe in Model.Equipes.Where(e => e.Disponible))
+        {
+            <article class="team-card">
+                <span class="team-dot team-dot-libre"></span>
+                <div>
+                    <strong>@equipe.Nom</strong>
+                    <p>Disponible</p>
+                </div>
+            </article>
+        }
+    </div>
+    }
 </section>

@@ -19,22 +19,35 @@
                 <li><a asp-controller="Service" asp-action="Index">Service</a></li>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    @if (User.IsInRole("JIRAMA"))
+                    @if (User.IsInRole("Admin"))
                     {
-                        <li><a asp-controller="Dashboard" asp-action="Index">Tableau de bord</a></li>
-                        <li><a asp-controller="Plaintes" asp-action="Index">Plaintes</a></li>
+                        <li><a asp-controller="Admin" asp-action="Index">Admin</a></li>
+                        <li><a asp-controller="Admin" asp-action="Coupures">Coupures</a></li>
+                        <li><a asp-controller="Admin" asp-action="Utilisateurs">Utilisateurs</a></li>
                     }
                     else
                     {
-                        <li><a asp-controller="Plaintes" asp-action="Create">Plainte</a></li>
+                        @if (User.IsInRole("JIRAMA"))
+                        {
+                            <li><a asp-controller="Dashboard" asp-action="Index">Tableau de bord</a></li>
+                            <li><a asp-controller="Plaintes" asp-action="Index">Plaintes</a></li>
+                        }
+                        else
+                        {
+                            <li><a asp-controller="Plaintes" asp-action="Create">Plainte</a></li>
+                        }
+                        <li><a asp-controller="Signalements" asp-action="Index">Signalements</a></li>
+                        <li><a asp-controller="Factures" asp-action="Index">Factures</a></li>
                     }
-                    <li><a asp-controller="Signalements" asp-action="Index">Signalements</a></li>
-                    <li><a asp-controller="Factures" asp-action="Index">Factures</a></li>
                 }
             </ul>
             <div class="nav-actions">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
+                    @if (User.IsInRole("Client"))
+                    {
+                        @await Component.InvokeAsync("Notifications")
+                    }
                     <span class="user-name">@User.Identity.Name</span>
                     <form asp-controller="Compte" asp-action="Deconnexion" method="post">
                         <button type="submit" class="btn btn-nav-outline">Déconnexion</button>
@@ -61,7 +74,11 @@
             <nav class="footer-links" aria-label="Liens de pied de page">
                 <a asp-area="" asp-controller="Home" asp-action="Index">Accueil</a>
                 <a asp-area="" asp-controller="Service" asp-action="Index">Service</a>
-                @if (User.Identity?.IsAuthenticated == true)
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-area="" asp-controller="Admin" asp-action="Index">Admin</a>
+                }
+                else if (User.Identity?.IsAuthenticated == true)
                 {
                     <a asp-area="" asp-controller="Signalements" asp-action="Index">Signalements</a>
                     <a asp-area="" asp-controller="Factures" asp-action="Index">Factures</a>
@@ -79,6 +96,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/notifications.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

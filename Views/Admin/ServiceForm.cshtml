@@ -1,0 +1,20 @@
+@model e_JIRAMA.Models.ServiceJirama
+@{ ViewData["Title"] = Model.Id == 0 ? "Nouvelle réparation" : "Modifier la réparation"; }
+
+<section class="section">
+    <p class="eyebrow">Espace Admin</p>
+    <h1>@(Model.Id == 0 ? "Nouvelle réparation" : "Modifier la réparation")</h1>
+    <partial name="_AdminNav" />
+    <form class="plainte-form admin-form" method="post" asp-controller="Admin" asp-action="ServiceEnregistrer">
+        <input type="hidden" asp-for="Id" />
+        <div class="form-row"><div><label class="form-label" asp-for="Date">Date</label><input class="form-control" asp-for="Date" type="date"  /><span class="text-danger" asp-validation-for="Date"></span></div><div><label class="form-label" asp-for="Statut">Statut</label><input class="form-control" asp-for="Statut" type="text"  /><span class="text-danger" asp-validation-for="Statut"></span></div></div>
+        <div class="form-row"><div><label class="form-label" asp-for="HeureDebut">Heure de début</label><input class="form-control" asp-for="HeureDebut" type="time"  /><span class="text-danger" asp-validation-for="HeureDebut"></span></div><div><label class="form-label" asp-for="HeureFin">Heure de fin</label><input class="form-control" asp-for="HeureFin" type="time"  /><span class="text-danger" asp-validation-for="HeureFin"></span></div></div>
+        <div><label class="form-label" asp-for="Lieu">Lieu</label><input class="form-control" asp-for="Lieu" type="text"  /><span class="text-danger" asp-validation-for="Lieu"></span></div>
+        <div><label class="form-label" asp-for="Cause">Cause</label><input class="form-control" asp-for="Cause" type="text"  /><span class="text-danger" asp-validation-for="Cause"></span></div>
+        <div><label class="form-label" asp-for="Equipe">Équipe</label><input class="form-control" asp-for="Equipe" type="text"  /><span class="text-danger" asp-validation-for="Equipe"></span></div>
+        <div class="form-actions">
+            <button class="btn-action" type="submit">Enregistrer</button>
+            <a class="btn-action-outline" asp-controller="Admin" asp-action="Services">Retour</a>
+        </div>
+    </form>
+</section>

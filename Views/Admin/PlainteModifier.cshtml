@@ -1,0 +1,22 @@
+@model e_JIRAMA.Models.Plainte
+@{ ViewData["Title"] = "Modifier la plainte"; }
+
+<section class="section">
+    <p class="eyebrow">Espace Admin</p>
+    <h1>Modifier la plainte</h1>
+    <partial name="_AdminNav" />
+    <article class="carte admin-form">
+        <div class="carte-tete"><div><strong>@Model.Ticket</strong><p>@Model.Type · @Model.DateCreation.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p></div><span class="badge badge-planned">@Model.Statut</span></div>
+        <p class="carte-texte">@Model.Description</p>
+        <p class="carte-meta"><span>@(Model.Anonyme ? "Plainte anonyme" : Model.Utilisateur?.NomComplet)</span><span>@Model.Email</span><span>@Model.Telephone</span></p>
+    </article>
+    <form class="plainte-form admin-form" method="post" asp-controller="Admin" asp-action="PlainteModifier" asp-route-id="@Model.Id">
+        <div><label class="form-label" for="statut">Statut</label><select class="form-select" id="statut" name="statut"><option selected="@(Model.Statut == "Reçu")">Reçu</option><option selected="@(Model.Statut == "En cours")">En cours</option><option selected="@(Model.Statut == "Résolu")">Résolu</option></select></div>
+        <div><label class="form-label" for="reponse">Réponse JIRAMA</label><textarea class="form-control" id="reponse" name="reponse">@Model.Reponse</textarea></div>
+
+        <div class="form-actions">
+            <button class="btn-action" type="submit">Enregistrer</button>
+            <a class="btn-action-outline" asp-controller="Admin" asp-action="Plaintes">Retour</a>
+        </div>
+    </form>
+</section>
